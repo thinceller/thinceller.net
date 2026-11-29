@@ -39,7 +39,7 @@
     "@types/node": "26.6.11",
     "@types/react": "19.3.3",
     "babel-plugin-react-compiler": "1.0.0",
-    "postcss": "8.5.33",
+    "postcss": "8.5.34",
     "schema-dts": "2.1.0",
     "tailwindcss": "4.3.5",
     "textlint": "15.8.0",
