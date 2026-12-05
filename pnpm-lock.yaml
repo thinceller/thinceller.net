@@ -82,8 +82,8 @@ importers:
         specifier: 2.6.9
         version: 2.6.9
       '@notionhq/client':
-        specifier: 5.32.0
-        version: 5.32.0
+        specifier: 5.34.0
+        version: 5.34.0
       '@playwright/test':
         specifier: 1.62.1
         version: 1.62.1
@@ -532,8 +532,8 @@ packages:
     cpu: [x64]
     os: [win32]
 
-  '@notionhq/client@5.32.0':
-    resolution: {integrity: sha512-LyZvKSiynL3Kh8d3iBaRkrvZc7hnYoMHSi53av4tKprLX89tCKdfvnvKsX4Vc+Lu2GyecBqMU0m7LEr6gLlMCA==}
+  '@notionhq/client@5.34.0':
+    resolution: {integrity: sha512-kNDZ6QAW13Lh0i44O5HKA4IqJR78zt/aQy/hf+8qlkPyeiHqVdEiLyxLbeyycCONZYH7swNxqDx8h7xwtToNaQ==}
     engines: {node: '>=22'}
 
   '@playwright/test@1.62.1':
@@ -3475,7 +3475,7 @@ snapshots:
   '@next/swc-win32-x64-msvc@16.4.6':
     optional: true
 
-  '@notionhq/client@5.32.0': {}
+  '@notionhq/client@5.34.0': {}
 
   '@playwright/test@1.62.1':
     dependencies:
