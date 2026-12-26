@@ -42,6 +42,8 @@ export default defineConfig({
     '/blog/sitemap.xml': posts,
     '/blog/tags/sitemap.xml': posts,
   },
+  // The Next.js site served its social image here, and shared links still point to it.
+  redirects: { '/opengraph-image': '/images/opengraph-image.png' },
   vite: { plugins: [tailwindcss()] },
   integrations: [
     react(),

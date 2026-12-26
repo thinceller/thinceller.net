@@ -14,3 +14,7 @@ data.db-*
 !.env.example
 .dev.vars
 .dev.vars.*
+
+# Playwright
+test-results/
+playwright-report/
