@@ -1,0 +1,128 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --text-custom-xs: 0.75rem;
+  --text-custom-xs--line-height: 1.9;
+  --text-custom-sm: 0.875rem;
+  --text-custom-sm--line-height: 1.9;
+  --text-custom-base: 1rem;
+  --text-custom-base--line-height: 1.9;
+  --text-custom-lg: 1.125rem;
+  --text-custom-lg--line-height: 1.5;
+  --text-custom-xl: 1.25rem;
+  --text-custom-xl--line-height: 1.5;
+  --text-custom-2xl: 1.5rem;
+  --text-custom-2xl--line-height: 1.5;
+  --text-custom-3xl: 1.875rem;
+  --text-custom-3xl--line-height: 1.5;
+}
+
+/*
+  The default border color has changed to `currentcolor` in Tailwind CSS v4,
+  so we've added these compatibility styles to make sure everything still
+  looks the same as it did with Tailwind CSS v3.
+
+  If we ever want to remove these styles, we need to add an explicit border
+  color utility to any element that depends on these defaults.
+*/
+@layer base {
+  *,
+  ::after,
+  ::before,
+  ::backdrop,
+  ::file-selector-button {
+    border-color: var(--color-gray-200, currentcolor);
+  }
+
+  /* 日本語と英数字の間に自動スペースを適用 */
+  body {
+    text-autospace: normal;
+  }
+
+  /* コードブロックでは自動スペースを無効化 */
+  pre,
+  code {
+    text-autospace: no-autospace;
+  }
+
+  /* ダークモード時のボーダー色 */
+  [data-theme="dark"] *,
+  [data-theme="dark"] ::after,
+  [data-theme="dark"] ::before,
+  [data-theme="dark"] ::backdrop,
+  [data-theme="dark"] ::file-selector-button {
+    border-color: var(--color-gray-700, currentcolor);
+  }
+}
+
+/* 記事本文。Portable Text の標準レンダラーが出力する要素に適用する */
+@layer components {
+  .post-body {
+    > :is(h1, h2, h3, h4, h5, h6) {
+      @apply relative mb-4 font-bold;
+    }
+    > h1 {
+      @apply mt-12 text-custom-2xl;
+    }
+    > h2 {
+      @apply mt-12 text-custom-xl border-b border-gray-200 dark:border-gray-700 pb-2;
+    }
+    > h3 {
+      @apply mt-8 text-custom-lg;
+    }
+    > h4 {
+      @apply text-custom-base;
+    }
+    > h5 {
+      @apply text-custom-sm;
+    }
+    > h6 {
+      @apply text-custom-xs;
+    }
+    > p {
+      @apply mb-6 text-custom-base;
+    }
+    > blockquote {
+      @apply bg-gray-100 dark:bg-gray-800 border-l-8 border-l-gray-300 dark:border-l-gray-600 border-solid p-4 mb-6 text-custom-base;
+    }
+    > :is(ul, ol) {
+      @apply mb-6 ml-8;
+    }
+    li > :is(ul, ol) {
+      @apply ml-8;
+    }
+    ul {
+      @apply list-disc;
+    }
+    ol {
+      @apply list-decimal;
+    }
+    li {
+      @apply text-custom-base;
+    }
+  }
+
+  :not(pre) > code {
+    @apply rounded-sm bg-[#edf2f7] px-[0.4em] py-[0.2em] dark:bg-gray-700;
+  }
+
+  .code-title {
+    @apply w-fit rounded-t-[0.3em] bg-[#2d3748] px-[0.75em] py-[0.25em] text-[0.875em] leading-tight text-[#edf2f7];
+  }
+
+  .code-title + pre {
+    /* The highlighter puts rounded-md on <pre> as a utility, which outranks this layer. */
+    @apply mt-0 rounded-t-none!;
+  }
+
+  .header-anchor-link {
+    @apply invisible absolute top-0 left-0 inline-flex h-[1em] -translate-x-full translate-y-[20%] items-center justify-center pr-1 text-gray-400;
+  }
+
+  :is(h1, h2, h3, h4, h5, h6):hover > .header-anchor-link,
+  .header-anchor-link:focus-visible {
+    @apply visible;
+  }
+}

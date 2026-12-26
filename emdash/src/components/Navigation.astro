@@ -1,0 +1,72 @@
+---
+const navItems = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/blog', label: 'Blog' },
+];
+
+const { pathname } = Astro.url;
+const isActive = (href: string): boolean =>
+  href === '/' ? pathname === '/' : pathname.startsWith(href);
+
+const baseClass =
+  'px-3 py-2 rounded-md font-semibold transition-colors duration-200';
+const activeClass =
+  'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300';
+const inactiveClass =
+  'text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-700 dark:hover:text-blue-300';
+const linkProps = (href: string) => ({
+  href,
+  class: `${baseClass} ${isActive(href) ? activeClass : inactiveClass}`,
+  'aria-current': isActive(href) ? ('page' as const) : undefined,
+});
+---
+
+<nav class="flex items-center gap-4">
+  <div class="hidden md:flex gap-1">
+    {navItems.map(({ href, label }) => <a {...linkProps(href)}>{label}</a>)}
+  </div>
+
+  <button
+    type="button"
+    id="mobile-menu-button"
+    class="md:hidden p-2 rounded-md hover:bg-gray-200 dark:hover:bg-gray-700 transition-colors duration-200"
+    aria-expanded="false"
+    aria-controls="mobile-menu"
+    aria-label="Toggle navigation menu"
+  >
+    <svg
+      class="w-6 h-6"
+      fill="none"
+      stroke="currentColor"
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        stroke-width="2"
+        d="M4 6h16M4 12h16M4 18h16"></path>
+    </svg>
+  </button>
+
+  <div
+    id="mobile-menu"
+    hidden
+    class="absolute top-16 left-0 right-0 z-10 md:hidden bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800"
+  >
+    <div class="flex flex-wrap px-4 py-2">
+      {navItems.map(({ href, label }) => <a {...linkProps(href)}>{label}</a>)}
+    </div>
+  </div>
+</nav>
+
+<script>
+  const button = document.getElementById('mobile-menu-button');
+  const menu = document.getElementById('mobile-menu');
+  button?.addEventListener('click', () => {
+    if (!menu) return;
+    menu.hidden = !menu.hidden;
+    button.setAttribute('aria-expanded', String(!menu.hidden));
+  });
+</script>

@@ -1,0 +1,19 @@
+---
+import { SITE_NAME } from '../lib/constants';
+import Navigation from './Navigation.astro';
+import ThemeToggle from './ThemeToggle.astro';
+---
+
+<header
+  class="bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800"
+>
+  <div
+    class="max-w-(--breakpoint-lg) mx-auto px-6 py-4 flex items-center justify-between"
+  >
+    <span class="text-2xl font-bold shrink-0"><a href="/">{SITE_NAME}</a></span>
+    <div class="flex items-center gap-4">
+      <Navigation />
+      <ThemeToggle />
+    </div>
+  </div>
+</header>

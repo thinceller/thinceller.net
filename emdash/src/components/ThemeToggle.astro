@@ -1,0 +1,57 @@
+---
+import { Moon, Sun } from '@lucide/astro';
+---
+
+<button
+  type="button"
+  id="theme-toggle"
+  class="p-2 rounded-md cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+  aria-label="テーマを切り替え"
+>
+  <Sun class="hidden dark:block w-5 h-5 text-gray-100" />
+  <Moon class="dark:hidden w-5 h-5 text-gray-600" />
+</button>
+
+<script>
+  type Resolved = 'light' | 'dark';
+
+  const root = document.documentElement;
+  const button = document.getElementById('theme-toggle');
+  const systemDark = window.matchMedia('(prefers-color-scheme: dark)');
+
+  const stored = (): string | null => {
+    try {
+      return localStorage.getItem('theme');
+    } catch {
+      return null;
+    }
+  };
+
+  const apply = (theme: Resolved) => {
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    button?.setAttribute(
+      'aria-label',
+      `${theme === 'dark' ? 'ライトモード' : 'ダークモード'}に切り替え`,
+    );
+  };
+
+  // ThemeScript.astro has already set the theme; this only syncs the label.
+  apply(root.dataset.theme === 'dark' ? 'dark' : 'light');
+
+  button?.addEventListener('click', () => {
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    apply(next);
+    try {
+      localStorage.setItem('theme', next);
+    } catch {
+      // Storage can be unavailable in private browsing.
+    }
+  });
+
+  systemDark.addEventListener('change', (event) => {
+    const theme = stored();
+    if (theme === 'light' || theme === 'dark') return;
+    apply(event.matches ? 'dark' : 'light');
+  });
+</script>

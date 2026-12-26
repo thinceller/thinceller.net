@@ -1,0 +1,14 @@
+---
+import type { Graph } from 'schema-dts';
+
+interface Props {
+  data: Graph;
+}
+
+const json = JSON.stringify(Astro.props.data)
+  .replace(/</g, '\\u003c')
+  .replace(/>/g, '\\u003e')
+  .replace(/&/g, '\\u0026');
+---
+
+<script is:inline type="application/ld+json" set:html={json} />

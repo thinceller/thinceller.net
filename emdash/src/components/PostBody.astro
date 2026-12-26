@@ -1,0 +1,30 @@
+---
+import type { PortableTextBlock } from 'emdash';
+import { PortableText } from 'emdash/ui';
+import Block from './post/Block.astro';
+import Break from './post/Break.astro';
+import CodeBlock from './post/CodeBlock.astro';
+import Image from './post/Image.astro';
+import Link from './post/Link.astro';
+import LinkCard from './post/LinkCard.astro';
+
+interface Props {
+  content: PortableTextBlock[];
+}
+
+const components = {
+  block: Block,
+  mark: { link: Link },
+  type: {
+    break: Break,
+    code: CodeBlock,
+    codeFile: CodeBlock,
+    image: Image,
+    linkPreview: LinkCard,
+  },
+};
+---
+
+<div class="post-body">
+  <PortableText value={Astro.props.content} components={components} />
+</div>

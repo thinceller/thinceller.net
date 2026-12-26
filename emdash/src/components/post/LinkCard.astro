@@ -1,0 +1,66 @@
+---
+import { fetchOgp } from '../../lib/ogp';
+
+interface Props {
+  node: { id: string };
+}
+
+const { id: url } = Astro.props.node;
+const { hostname } = new URL(url);
+const ogp = (await (Astro.locals.ogp?.get(url) ?? fetchOgp(url))) ?? {
+  title: url,
+};
+---
+
+<a
+  href={url}
+  target="_blank"
+  rel="noopener noreferrer"
+  class="block my-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md overflow-hidden hover:shadow-md transition-shadow focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+>
+  <div class="flex flex-row h-32">
+    <div class="flex-1 min-w-0 p-4 flex flex-col justify-between">
+      <div>
+        <p
+          class="font-semibold text-gray-900 dark:text-gray-100 mb-1 line-clamp-2"
+        >
+          {ogp.title}
+        </p>
+        {
+          ogp.description && (
+            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1 line-clamp-1">
+              {ogp.description}
+            </p>
+          )
+        }
+      </div>
+      <div
+        class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+      >
+        <img
+          src={`https://www.google.com/s2/favicons?domain=${hostname}`}
+          alt=""
+          width="16"
+          height="16"
+          class="shrink-0"
+          loading="lazy"
+        />
+        <span class="truncate">{hostname}</span>
+      </div>
+    </div>
+    {
+      ogp.image && (
+        <div class="h-32 w-32 sm:w-auto sm:max-w-80 bg-gray-100 dark:bg-gray-700">
+          <img
+            src={ogp.image}
+            alt=""
+            width="244"
+            height="128"
+            class="object-cover h-full w-full"
+            loading="lazy"
+          />
+        </div>
+      )
+    }
+  </div>
+</a>

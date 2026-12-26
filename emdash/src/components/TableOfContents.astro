@@ -1,0 +1,77 @@
+---
+import type { Heading } from '../lib/headings';
+
+interface Props {
+  headings: Heading[];
+}
+
+const { headings } = Astro.props;
+---
+
+{
+  headings.length > 0 && (
+    <nav aria-label="目次" id="toc">
+      <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
+        目次
+      </h2>
+      <ul class="space-y-2 text-sm">
+        {headings.map(({ id, text, level }) => (
+          <li class:list={{ 'ml-4': level === 3 }}>
+            <a
+              href={`#${id}`}
+              class="block py-1 transition-colors duration-200 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 aria-[current]:text-blue-500 dark:aria-[current]:text-blue-400 aria-[current]:font-medium"
+            >
+              {text}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+<script>
+  // Distance from the top at which a heading counts as reached (6rem).
+  const OFFSET = 96;
+
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('#toc a')];
+  const items = links.flatMap((link) => {
+    const id = decodeURIComponent(link.hash.slice(1));
+    const heading = document.getElementById(id);
+    return heading ? [{ link, heading }] : [];
+  });
+
+  const update = () => {
+    const atBottom =
+      window.scrollY > 0 &&
+      window.scrollY + window.innerHeight >=
+        document.documentElement.scrollHeight - 10;
+    // At the bottom, short last sections never reach the offset.
+    const limit = atBottom ? window.innerHeight : OFFSET;
+    const active =
+      items.findLast(
+        ({ heading }) => heading.getBoundingClientRect().top <= limit,
+      ) ?? items[0];
+    for (const { link } of items) {
+      if (link === active?.link) link.setAttribute('aria-current', 'true');
+      else link.removeAttribute('aria-current');
+    }
+  };
+
+  if (items.length > 0) {
+    let queued = false;
+    window.addEventListener(
+      'scroll',
+      () => {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          update();
+        });
+      },
+      { passive: true },
+    );
+    update();
+  }
+</script>

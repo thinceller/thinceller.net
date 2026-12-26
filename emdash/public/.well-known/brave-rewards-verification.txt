@@ -1,0 +1,4 @@
+This is a Brave Rewards publisher verification file.
+
+Domain: thinceller.net
+Token: 7e947f140f80676434615b63d578e23a172a26b18205c98abae40195461e276e

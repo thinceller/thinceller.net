@@ -1,0 +1,48 @@
+---
+export const prerender = true;
+
+import { Image } from 'astro:assets';
+import avatar from '../../public/images/avatar.jpg';
+import Base from '../layouts/Base.astro';
+import { BLOG_URL } from '../lib/constants';
+import {
+  createBreadcrumbList,
+  createGraphJsonLd,
+  createPersonEntity,
+  createProfilePageEntity,
+  createWebSiteEntity,
+} from '../lib/structured-data';
+
+const jsonLd = createGraphJsonLd([
+  createWebSiteEntity(),
+  createPersonEntity(),
+  createProfilePageEntity({
+    path: '/about',
+    name: 'About',
+    description: 'thincellerについて',
+  }),
+  createBreadcrumbList('/about', [
+    { name: 'Home', url: BLOG_URL },
+    { name: 'About', url: `${BLOG_URL}/about` },
+  ]),
+]);
+---
+
+<Base title="About" path="/about" jsonLd={jsonLd}>
+  <div class="flex flex-col items-stretch space-y-4">
+    <h1 class="text-custom-3xl font-bold mt-2">About</h1>
+    <div class="flex items-center justify-center">
+      <Image
+        src={avatar}
+        alt="thinceller's avatar"
+        width={120}
+        height={120}
+        densities={[1, 2]}
+        class="rounded-full"
+        loading="eager"
+      />
+    </div>
+    <p class="text-custom-base">thinceller / Kohei Kawakami</p>
+    <p class="text-custom-base">しがないソフトウェアエンジニアです。</p>
+  </div>
+</Base>

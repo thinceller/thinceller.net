@@ -1,0 +1,61 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
+import {
+  createBreadcrumbList,
+  createCollectionPageEntity,
+  createGraphJsonLd,
+  createPersonEntity,
+  createWebSiteEntity,
+} from '../../../lib/structured-data';
+import { getTagCounts, tagPath } from '../../../lib/tags';
+
+const { tags, cacheHint } = await getTagCounts();
+Astro.cache?.set(cacheHint);
+
+const title = `タグ一覧 | ${BLOG_NAME}`;
+const description = 'すべてのタグの一覧';
+const jsonLd = createGraphJsonLd([
+  createWebSiteEntity(),
+  createPersonEntity(),
+  createCollectionPageEntity({
+    path: '/blog/tags',
+    name: 'タグ一覧',
+    description,
+  }),
+  createBreadcrumbList('/blog/tags', [
+    { name: 'Home', url: BLOG_URL },
+    { name: 'Blog', url: `${BLOG_URL}/blog` },
+    { name: 'タグ一覧', url: `${BLOG_URL}/blog/tags` },
+  ]),
+]);
+---
+
+<Base
+  title={title}
+  documentTitle={title}
+  siteName={BLOG_NAME}
+  description={description}
+  path="/blog/tags"
+  jsonLd={jsonLd}
+>
+  <h1 class="text-3xl font-bold mb-8">タグ一覧</h1>
+  <div class="grid gap-3">
+    {
+      tags.map(([tag, count]) => (
+        <a
+          href={tagPath(tag)}
+          class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+        >
+          <span class="text-lg">
+            <span class="text-gray-600 dark:text-gray-400">#</span>
+            {tag}
+          </span>
+          <span class="text-sm text-gray-500 dark:text-gray-400">
+            {count}件の記事
+          </span>
+        </a>
+      ))
+    }
+  </div>
+</Base>
