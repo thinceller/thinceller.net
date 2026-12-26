@@ -22,6 +22,7 @@ if (!term) {
 const cursor = Astro.url.searchParams.get("cursor") || undefined;
 const {
 	entries: posts,
+	error,
 	cacheHint,
 	nextCursor,
 } = await getEmDashCollection("posts", {
@@ -31,6 +32,8 @@ const {
 	cursor,
 });
 
+// Throwing keeps a failed query from being cached as an empty page.
+if (error) throw error;
 if (Astro.cache?.enabled) {
 	Astro.cache.set(termsResult.cacheHint);
 	Astro.cache.set(cacheHint);

@@ -4,6 +4,10 @@ export const prerender = false;
 import { search, SearchUnavailableError, type SearchResponse } from "emdash";
 import Base from "../layouts/Base.astro";
 
+// Layout and widget cache hints would otherwise make this page cacheable, and
+// Astro.cache.set(false) does not survive a later hint.
+Astro.response.headers.set("Cache-Control", "private, no-store");
+
 const query = Astro.url.searchParams.get("q")?.trim() || "";
 
 // Use the FTS-backed search() API instead of loading every post and
