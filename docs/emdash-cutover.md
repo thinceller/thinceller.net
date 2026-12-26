@@ -30,7 +30,7 @@ URL の一覧は切り替え前の Vercel から取得したもの。切り替�
 ## 切り替え
 
 1. ゾーン `thinceller.net` の Always Use HTTPS を有効にする。現在は無効で、http から https への転送は Vercel が行っている。影響するのはプロキシ中の `blog` と `new` だけで、どちらも https で使っている。
-2. `cloudflare.config.ts` の `triggers` に `triggers.fetch({ pattern: 'thinceller.net/*', zone: 'thinceller.net' })` を足し、`emdash/` で `pnpm run deploy` を実行する。プロキシがオフの間、本番は変わらない。
+2. `cloudflare.config.ts` の `triggers` に `triggers.fetch({ pattern: 'thinceller.net/*', zone: 'thinceller.net' })` を足し、`emdash/` で `pnpm run deploy` を実行する。ルートはプロキシがオフのままでも登録でき（2026-12-27 に確認）、その間、本番は変わらない。
 3. Cloudflare に直接つなぎ、切り替え後の表示を確かめる。
 
    ```bash
