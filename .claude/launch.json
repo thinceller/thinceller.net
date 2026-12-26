@@ -7,6 +7,12 @@
       "runtimeArgs": ["develop", "--command", "pnpm", "dev"],
       "port": 3000,
       "autoPort": true
+    },
+    {
+      "name": "emdash-dev",
+      "runtimeExecutable": "pnpm",
+      "runtimeArgs": ["--dir", "emdash", "dev"],
+      "port": 4321
     }
   ]
 }
