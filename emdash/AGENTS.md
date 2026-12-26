@@ -61,6 +61,7 @@ A blog with posts, pages, tags, full-text search, and RSS. Designed for personal
 ## Schema
 
 - `posts` collection: `title`, `excerpt` (text, also the SEO description), `content` (Portable Text), `modified_at` (datetime, optional; the reader-facing update date). The publish date is the built-in `publishedAt`.
+- `codeFile` block (`src/plugins/code-file/`): code with a file name. Use it instead of `filename` on the built-in `code` block, which the admin editor drops on save.
 - `pages` collection: `title`, `content` (Portable Text). Used for `/about` etc.
 - Taxonomies: `tag`. EmDash creates `category` on every fresh database; the seed detaches it from posts because it is unused.
 - Single `primary` menu (Home, Blog).
