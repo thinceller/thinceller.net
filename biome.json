@@ -1,7 +1,14 @@
 {
   "$schema": "./node_modules/@biomejs/biome/configuration_schema.json",
   "vcs": { "enabled": true, "clientKind": "git", "useIgnoreFile": true },
-  "files": { "includes": ["**", "!emdash"] },
+  "files": {
+    "includes": [
+      "**",
+      "!emdash/.agents",
+      "!emdash/.claude",
+      "!emdash/emdash-env.d.ts"
+    ]
+  },
   "css": {
     "parser": {
       "tailwindDirectives": true
@@ -56,6 +63,18 @@
     }
   },
   "overrides": [
+    {
+      "includes": ["**/*.astro"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noUnusedImports": "off",
+            "noUnusedVariables": "off"
+          },
+          "style": { "useConst": "off", "useImportType": "off" }
+        }
+      }
+    },
     {
       "includes": [
         "**/src/app/**/opengraph-image.tsx",

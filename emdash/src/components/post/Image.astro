@@ -1,0 +1,15 @@
+---
+import type { ComponentProps } from 'astro/types';
+import { PTImage } from 'emdash/ui';
+
+type Props = ComponentProps<typeof PTImage>;
+
+// Images open their original file when clicked, unless the editor set a link.
+const { node, ...rest } = Astro.props;
+const original =
+  node.asset?.url ?? `/_emdash/api/media/file/${node.asset?._ref}`;
+---
+
+<div class="m-6">
+  <PTImage {...rest} node={{ ...node, link: node.link ?? original }} />
+</div>

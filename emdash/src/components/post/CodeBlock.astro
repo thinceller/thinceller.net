@@ -1,0 +1,13 @@
+---
+import { highlight } from '../../lib/shiki';
+
+interface Props {
+  node: { code?: string; language?: string; filename?: string };
+}
+
+const { code, language, filename } = Astro.props.node;
+const html = code ? await highlight(code, language) : '';
+---
+
+{filename && html && <div class="code-title">{filename}</div>}
+<Fragment set:html={html} />

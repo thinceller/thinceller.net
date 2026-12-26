@@ -1,0 +1,119 @@
+---
+import {
+  decodeSlug,
+  getEmDashEntry,
+  getSeoMeta,
+  type PortableTextBlock,
+} from 'emdash';
+import PostBody from '../../../components/PostBody.astro';
+import PostTags from '../../../components/PostTags.astro';
+import RelatedPosts from '../../../components/RelatedPosts.astro';
+import ShareButtons from '../../../components/ShareButtons.astro';
+import TableOfContents from '../../../components/TableOfContents.astro';
+import Base from '../../../layouts/Base.astro';
+import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
+import { formatDate } from '../../../lib/date';
+import { collectHeadings } from '../../../lib/headings';
+import { fetchOgp } from '../../../lib/ogp';
+import { getPosts, toPost } from '../../../lib/posts';
+import {
+  createBlogPostingEntity,
+  createBreadcrumbList,
+  createGraphJsonLd,
+  createPersonEntity,
+  createWebPageEntity,
+  createWebSiteEntity,
+} from '../../../lib/structured-data';
+
+const slug = decodeSlug(Astro.params.slug);
+if (!slug) return Astro.rewrite('/404');
+
+const { entry, error, cacheHint } = await getEmDashEntry('posts', slug);
+if (error) throw error;
+Astro.cache?.set(cacheHint);
+if (!entry) return Astro.rewrite('/404');
+
+const post = toPost(entry);
+const content: PortableTextBlock[] = entry.data.content ?? [];
+
+const { ids, toc } = collectHeadings(content);
+Astro.locals.headingIds = ids;
+
+const cardUrls = content.flatMap((block) =>
+  block._type === 'linkPreview' && 'id' in block && typeof block.id === 'string'
+    ? [block.id]
+    : [],
+);
+Astro.locals.ogp = new Map(cardUrls.map((url) => [url, fetchOgp(url)]));
+
+const tagSlugs = (entry.data.terms?.tag ?? []).map((term) => term.slug);
+const [related, cards] = await Promise.all([
+  // One extra, because the post itself matches its own tags.
+  tagSlugs.length > 0 ? getPosts({ tagSlugs, limit: 4 }) : null,
+  Promise.all(Astro.locals.ogp.values()),
+]);
+if (related) Astro.cache?.set(related.cacheHint);
+const relatedPosts = (related?.posts ?? [])
+  .filter((candidate) => candidate.slug !== post.slug)
+  .slice(0, 3);
+// Retry a failed link card soon. swr stays long, so that a permanently broken
+// link does not make visitors wait for a render.
+if (cards.includes(null)) Astro.cache?.set({ maxAge: 300 });
+
+const path = `/blog/${encodeURIComponent(post.slug)}`;
+const imageUrl = `${BLOG_URL}${path}/opengraph-image`;
+const seo = getSeoMeta(entry, {
+  siteTitle: BLOG_NAME,
+  siteUrl: BLOG_URL,
+  path,
+  defaultOgImage: imageUrl,
+});
+const description = seo.description ?? '';
+
+const jsonLd = createGraphJsonLd([
+  createWebSiteEntity(),
+  createPersonEntity(),
+  createWebPageEntity({ path, name: post.title, description }),
+  createBlogPostingEntity({ ...post, description, imageUrl }),
+  createBreadcrumbList(path, [
+    { name: 'Home', url: BLOG_URL },
+    { name: 'Blog', url: `${BLOG_URL}/blog` },
+    { name: post.title, url: `${BLOG_URL}${path}` },
+  ]),
+]);
+---
+
+<Base
+  title={seo.ogTitle}
+  documentTitle={seo.title}
+  description={description}
+  path={path}
+  jsonLd={jsonLd}
+  image={{ url: seo.ogImage ?? imageUrl, alt: BLOG_NAME }}
+  canonical={seo.canonical}
+  robots={seo.robots}
+  article={post}
+>
+  <div class="my-10 pb-8">
+    <h1
+      class="my-4 text-custom-3xl font-bold text-center [word-break:auto-phrase]"
+      {...entry.edit.title}
+    >
+      {post.title}
+    </h1>
+    <p class="text-center">{formatDate(post.publishedTime)} 公開</p>
+    <PostTags tags={post.tags} />
+  </div>
+
+  <div class="lg:flex lg:gap-12">
+    <article class="flex-1 min-w-0">
+      <PostBody content={content} />
+      <RelatedPosts posts={relatedPosts} />
+      <div class="my-10"><ShareButtons /></div>
+    </article>
+
+    <aside class="hidden lg:block lg:w-64 lg:shrink-0 self-start sticky top-24">
+      <TableOfContents headings={toc} />
+    </aside>
+  </div>
+</Base>

@@ -1,0 +1,56 @@
+---
+import { decodeSlug } from 'emdash';
+import PostCard from '../../../components/PostCard.astro';
+import Base from '../../../layouts/Base.astro';
+import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
+import { getPosts } from '../../../lib/posts';
+import {
+  createBreadcrumbList,
+  createCollectionPageEntity,
+  createGraphJsonLd,
+  createPersonEntity,
+  createWebSiteEntity,
+} from '../../../lib/structured-data';
+import { tagPath } from '../../../lib/tags';
+
+// Tag URLs use the label (/blog/tags/Next.js), as they always have.
+const tag = decodeSlug(Astro.params.tag) ?? Astro.params.tag ?? '';
+const { posts: allPosts, cacheHint } = await getPosts();
+Astro.cache?.set(cacheHint);
+const posts = allPosts.filter((post) => post.tags.includes(tag));
+if (posts.length === 0) return Astro.rewrite('/404');
+
+const path = tagPath(tag);
+const title = `${tag} | ${BLOG_NAME}`;
+const description = `${tag}に関する記事一覧`;
+const jsonLd = createGraphJsonLd([
+  createWebSiteEntity(),
+  createPersonEntity(),
+  {
+    ...createCollectionPageEntity({ path, name: title, description }),
+    about: { '@type': 'Thing', name: tag },
+  },
+  createBreadcrumbList(path, [
+    { name: 'Home', url: BLOG_URL },
+    { name: 'Blog', url: `${BLOG_URL}/blog` },
+    { name: 'タグ一覧', url: `${BLOG_URL}/blog/tags` },
+    { name: tag, url: `${BLOG_URL}${path}` },
+  ]),
+]);
+---
+
+<Base
+  title={title}
+  documentTitle={title}
+  siteName={BLOG_NAME}
+  description={description}
+  path={path}
+  jsonLd={jsonLd}
+>
+  <h1 class="text-3xl font-bold mb-8">
+    <span class="text-gray-600 dark:text-gray-400">#</span>{tag}
+  </h1>
+  <div class="grid gap-3">
+    {posts.map((post) => <PostCard post={post} />)}
+  </div>
+</Base>

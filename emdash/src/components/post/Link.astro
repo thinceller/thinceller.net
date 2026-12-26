@@ -1,0 +1,35 @@
+---
+import { sanitizeHref } from 'emdash';
+import { BLOG_URL } from '../../lib/constants';
+
+interface Props {
+  node: { markDef?: { href?: string } };
+}
+
+const href = sanitizeHref(Astro.props.node.markDef?.href ?? '#');
+const url = URL.canParse(href) ? new URL(href) : null;
+const externalHost =
+  url?.protocol.startsWith('http') &&
+  url.hostname !== new URL(BLOG_URL).hostname
+    ? url.hostname
+    : null;
+---
+
+<a
+  class="inline text-blue-500 dark:text-blue-400 hover:underline"
+  href={href}
+  {...externalHost ? { target: '_blank', rel: 'noopener noreferrer' } : {}}
+  >{
+    externalHost && (
+      <img
+        src={`https://www.google.com/s2/favicons?domain=${externalHost}&sz=32`}
+        alt=""
+        width="16"
+        height="16"
+        class="inline align-baseline mr-1"
+        loading="lazy"
+        onerror="this.remove()"
+      />
+    )
+  }<slot /></a
+>
