@@ -1,0 +1,17 @@
+---
+import { Code } from "emdash/ui";
+
+interface Props {
+	node: {
+		_type: "codeFile";
+		_key: string;
+		filename?: string;
+		language?: string;
+		code?: string;
+	};
+}
+
+const { node } = Astro.props;
+---
+
+<Code node={{ ...node, _type: "code", code: node.code ?? "" }} />
