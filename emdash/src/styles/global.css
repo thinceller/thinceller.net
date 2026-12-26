@@ -87,9 +87,6 @@
     > blockquote {
       @apply bg-gray-100 dark:bg-gray-800 border-l-8 border-l-gray-300 dark:border-l-gray-600 border-solid p-4 mb-6 text-custom-base;
     }
-    > hr {
-      @apply my-10;
-    }
     > :is(ul, ol) {
       @apply mb-6 ml-8;
     }
