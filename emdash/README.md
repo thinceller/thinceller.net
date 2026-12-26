@@ -8,9 +8,8 @@ A clean, minimal blog built with [EmDash](https://github.com/emdash-cms/emdash) 
 
 ## What's Included
 
-- Featured post hero on the homepage
 - Post archive with reading time estimates
-- Category and tag archives
+- Tag archives
 - Full-text search
 - RSS feed
 - SEO metadata and JSON-LD
@@ -21,9 +20,8 @@ A clean, minimal blog built with [EmDash](https://github.com/emdash-cms/emdash) 
 | Page | Route |
 |---|---|
 | Homepage | `/` |
-| All posts | `/posts` |
-| Single post | `/posts/:slug` |
-| Category archive | `/category/:slug` |
+| All posts | `/blog` |
+| Single post | `/blog/:slug` |
 | Tag archive | `/tag/:slug` |
 | Search | `/search` |
 | Static pages | `/pages/:slug` |

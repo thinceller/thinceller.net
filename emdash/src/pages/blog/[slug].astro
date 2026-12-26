@@ -7,7 +7,7 @@ import {
 	decodeSlug,
 	getSiteSettings,
 } from "emdash";
-import { Image, PortableText, WidgetArea } from "emdash/ui";
+import { PortableText, WidgetArea } from "emdash/ui";
 import { Comments, CommentForm } from "emdash/ui/comments";
 import Base from "../../layouts/Base.astro";
 import Byline from "../../components/Byline.astro";
@@ -31,28 +31,6 @@ if (!post) {
 	return Astro.rewrite("/404");
 }
 
-// Get featured image URL for OG fallback
-// The image may have src (external) or meta.storageKey (local)
-function getImageUrl(img: unknown): string | undefined {
-	if (!img || typeof img !== "object") return undefined;
-	const image = img as Record<string, unknown>;
-	// Check for direct src
-	if (typeof image.src === "string" && image.src) {
-		return image.src.startsWith("http")
-			? image.src
-			: `${Astro.url.origin}${image.src}`;
-	}
-	// Build from storageKey for local images
-	const meta = image.meta as Record<string, unknown> | undefined;
-	const storageKey =
-		(typeof meta?.storageKey === "string" ? meta.storageKey : undefined) ||
-		(typeof image.id === "string" ? image.id : undefined);
-	if (storageKey) {
-		return `${Astro.url.origin}/_emdash/api/media/file/${storageKey}`;
-	}
-	return undefined;
-}
-const featuredImageUrl = getImageUrl(post.data.featured_image);
 const { siteTitle } = resolveBlogSiteIdentity(await getSiteSettings());
 
 // Generate SEO meta from content
@@ -60,7 +38,6 @@ const seo = getSeoMeta(post, {
 	siteTitle,
 	siteUrl: Astro.url.origin,
 	path: Astro.url.pathname.replace(/\/$/, ""),
-	defaultOgImage: featuredImageUrl,
 });
 
 // Bylines are already hydrated by getEmDashEntry
@@ -119,14 +96,14 @@ const hasHeadings = (post.data.content ?? []).some(
 	robots={seo.robots}
 	type="article"
 	publishedTime={post.data.publishedAt?.toISOString() ?? null}
-	modifiedTime={post.data.updatedAt.toISOString()}
+	modifiedTime={post.data.modified_at ?? post.data.publishedAt?.toISOString() ?? null}
 	content={{ collection: "posts", id: post.data.id, slug }}
 >
 	<article class="post">
 		<header class="intro post-header">
 			<div class="frame">
 				<div class="post-header__inner">
-					<a href="/posts" class="arrow-link back-link">
+					<a href="/blog" class="arrow-link back-link">
 						<svg
 							viewBox="0 0 24 24"
 							fill="none"
@@ -180,22 +157,6 @@ const hasHeadings = (post.data.content ?? []).some(
 				</div>
 			</div>
 		</header>
-
-		{
-			post.data.featured_image && (
-				<div class="band post-hero">
-					<div class="frame">
-						<div class="post-hero__media" {...post.edit.featured_image}>
-							<Image
-								image={post.data.featured_image}
-								sizes="(min-width: 1264px) 1136px, 92vw"
-								priority
-							/>
-						</div>
-					</div>
-				</div>
-			)
-		}
 
 		<div class="band section">
 			<div class="frame post-layout">
@@ -272,7 +233,7 @@ const hasHeadings = (post.data.content ?? []).some(
 						<h2 id="continue-reading" class="section-head__title">
 							Continue reading
 						</h2>
-						<a href="/posts" class="arrow-link">
+						<a href="/blog" class="arrow-link">
 							All posts
 							<svg
 								viewBox="0 0 24 24"
@@ -427,36 +388,6 @@ const hasHeadings = (post.data.content ?? []).some(
 		content: "·";
 		content: "·" / "";
 		margin-inline-end: var(--spacing-2);
-	}
-
-	/* Featured image */
-	.post-hero {
-		padding-block: clamp(1rem, 0.5rem + 2vw, 2rem);
-	}
-
-	.post-hero__media {
-		position: relative;
-		overflow: hidden;
-		aspect-ratio: 2 / 1;
-		border-radius: var(--radius-xl);
-		background: var(--color-fill);
-	}
-
-	.post-hero__media::after {
-		content: "";
-		position: absolute;
-		inset: 0;
-		border-radius: inherit;
-		outline: 1px solid var(--color-media-outline);
-		outline-offset: -1px;
-		pointer-events: none;
-	}
-
-	.post-hero__media :global(img) {
-		width: 100%;
-		max-width: none;
-		height: 100%;
-		object-fit: cover;
 	}
 
 	/* Body: one reading column, widgets after the comments */
@@ -1012,11 +943,6 @@ const hasHeadings = (post.data.content ?? []).some(
 	@media (max-width: 720px) {
 		.post-header__lead {
 			font-size: var(--font-size-lg);
-		}
-
-		.post-hero__media {
-			aspect-ratio: 16 / 9;
-			border-radius: var(--radius-lg);
 		}
 
 		.post-widgets :global(.widget-search__input) {

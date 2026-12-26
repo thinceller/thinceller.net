@@ -64,7 +64,7 @@ const filteredPosts = posts.map((post) => ({
 					{term.description || `Posts tagged ${term.label}, newest first.`}
 				</p>
 			</div>
-			<a href="/posts" class="arrow-link">
+			<a href="/blog" class="arrow-link">
 				All posts
 				<svg
 					viewBox="0 0 24 24"
@@ -113,7 +113,7 @@ const filteredPosts = posts.map((post) => ({
 						</p>
 						<div class="empty-state__actions">
 							<a
-								href={cursor ? `/tag/${term.slug}` : "/posts"}
+								href={cursor ? `/tag/${term.slug}` : "/blog"}
 								class="btn btn--ghost"
 							>
 								{cursor ? "Back to the first page" : "Browse all posts"}

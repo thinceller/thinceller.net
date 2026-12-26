@@ -40,7 +40,7 @@ const rows = results.map((result) => {
 		result.snippet?.replaceAll("<mark>", "").replaceAll("</mark>", "") ===
 		escapeHtml(title);
 	return {
-		path: `/posts/${result.slug ?? result.id}`,
+		path: `/blog/${result.slug ?? result.id}`,
 		title,
 		titleHtml: snippetIsTitle ? result.snippet : undefined,
 		snippet: snippetIsTitle ? undefined : result.snippet,
@@ -97,7 +97,7 @@ const countLabel = nextCursor
 				!query && (
 					<p class="search-hint">
 						Searches post titles and full text. Not sure where to start?{" "}
-						<a href="/posts">Browse all posts</a>.
+						<a href="/blog">Browse all posts</a>.
 					</p>
 				)
 			}
@@ -119,7 +119,7 @@ const countLabel = nextCursor
 								<p class="search-summary">
 									<strong>{countLabel}</strong> for “{query}”
 								</p>
-								<a href="/posts" class="arrow-link">
+								<a href="/blog" class="arrow-link">
 									All posts
 									<svg
 										viewBox="0 0 24 24"
@@ -180,7 +180,7 @@ const countLabel = nextCursor
 								every post instead.
 							</p>
 							<div class="empty-state__actions">
-								<a href="/posts" class="btn btn--ghost">
+								<a href="/blog" class="btn btn--ghost">
 									Browse all posts
 								</a>
 							</div>

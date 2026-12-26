@@ -44,27 +44,26 @@ This template ships with `.mcp.json`, `.cursor/mcp.json`, and `.vscode/mcp.json`
 
 ## This Template
 
-A blog with posts, pages, categories, tags, full-text search, and RSS. Designed for personal writing, technical writing, indie newsletters, and anything where the writing is the product. Neutral editorial aesthetic: a framed layout with hairline rails, white cards on an off-white canvas, Inter with JetBrains Mono labels, and real article structure with bylines and reading time.
+A blog with posts, pages, tags, full-text search, and RSS. Designed for personal writing, technical writing, indie newsletters, and anything where the writing is the product. Neutral editorial aesthetic: a framed layout with hairline rails, white cards on an off-white canvas, Inter with JetBrains Mono labels, and real article structure with bylines and reading time.
 
 ## Pages
 
 | Page        | Path               | What it shows                                                                                                                  |
 | ----------- | ------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| Home        | `/`                | Site title and tagline, featured post card (first post with an image), latest posts grid                                       |
-| All posts   | `/posts`           | Post rows with thumbnails, excerpts, bylines, and tag chips; cursor pagination                                                 |
-| Post detail | `/posts/[slug]`    | Tags, title, excerpt, featured image, then a three-column reading view: meta rail, body, table of contents and sidebar widgets |
+| Home        | `/`                | Site title and tagline, latest posts grid                                                                                      |
+| All posts   | `/blog`            | Post rows with excerpts, bylines, and tag chips; cursor pagination                                                             |
+| Post detail | `/blog/[slug]`     | Tags, title, excerpt, then a three-column reading view: meta rail, body, table of contents and sidebar widgets                 |
 | Search      | `/search`          | Full-text search over posts; matching title terms are highlighted                                                              |
 | Page        | `/pages/[slug]`    | Static page content (Portable Text)                                                                                            |
-| Category    | `/category/[slug]` | Card grid of posts in a category                                                                                               |
 | Tag         | `/tag/[slug]`      | Card grid of posts with a tag                                                                                                  |
 | RSS         | `/rss.xml`         | Generated feed                                                                                                                 |
 
 ## Schema
 
-- `posts` collection: `title`, `featured_image`, `content` (Portable Text), `excerpt` (text).
+- `posts` collection: `title`, `excerpt` (text, also the SEO description), `content` (Portable Text), `modified_at` (datetime, optional; the reader-facing update date). The publish date is the built-in `publishedAt`.
 - `pages` collection: `title`, `content` (Portable Text). Used for `/about` etc.
-- Taxonomies: `category`, `tag`.
-- Single `primary` menu (Home, About, Posts by default).
+- Taxonomies: `tag`. EmDash creates `category` on every fresh database; the seed detaches it from posts because it is unused.
+- Single `primary` menu (Home, Blog).
 
 Site settings have `title` and `tagline`. The title renders in the header, the home page intro, and the footer; the tagline renders under the title in the home page intro and in the footer.
 
@@ -86,7 +85,7 @@ Colours are defined with `light-dark(<light>, <dark>)`, so each token carries bo
 
 Webfonts are configured in `astro.config.mjs` under `fonts:`. To swap the body face, change the `name:` for the entry bound to `cssVariable: "--font-body"`. Good alternatives: Geist, IBM Plex Sans, Söhne (if you have a licence), Public Sans. If you want a serif-bodied blog, swap to a humanist serif like Source Serif, Crimson Pro, or Lora -- but then also raise `--font-size-base` to `1.0625rem` for readability. To give headings their own face (or use a system font) without touching the font pipeline, override `--font-heading` or `--font-body` in `theme.css`.
 
-`Base.astro` defines the shared building blocks every page uses: `.frame` (content width, aligned with the rails), `.band` and `.section` (full-width sections), `.intro`, `.eyebrow`, `.chip`, `.btn`, and `.post-grid`. Posts render through `src/components/PostCard.astro` (`card`, `feature`, and `row` variants) and bylines through `src/components/Byline.astro`.
+`Base.astro` defines the shared building blocks every page uses: `.frame` (content width, aligned with the rails), `.band` and `.section` (full-width sections), `.intro`, `.eyebrow`, `.chip`, `.btn`, and `.post-grid`. Posts render through `src/components/PostCard.astro` (`card` and `row` variants) and bylines through `src/components/Byline.astro`.
 
 CSS variables worth knowing (see `tokens.css` for the full list):
 

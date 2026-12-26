@@ -58,7 +58,7 @@ const postsWithTags = posts.map((post) => ({
 						</p>
 						{cursor && (
 							<div class="empty-state__actions">
-								<a href="/posts" class="btn btn--ghost">
+								<a href="/blog" class="btn btn--ghost">
 									First page
 								</a>
 							</div>
@@ -74,7 +74,7 @@ const postsWithTags = posts.map((post) => ({
 							))}
 						</ol>
 						<Pagination
-							basePath="/posts"
+							basePath="/blog"
 							cursor={cursor}
 							nextCursor={nextCursor}
 						/>

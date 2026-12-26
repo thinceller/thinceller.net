@@ -8,9 +8,9 @@ import Base from "../layouts/Base.astro";
 import PostCard from "../components/PostCard.astro";
 import { resolveBlogSiteIdentity } from "../utils/site-identity";
 
-// Limit to what we render (1 featured + 6 grid). The DB does the slicing
+// Limit to what we render. The DB does the slicing
 // instead of fetching every post and discarding the tail in JS.
-const POSTS_PER_PAGE = 7;
+const POSTS_PER_PAGE = 6;
 
 const [{ entries: posts, cacheHint }, settings] = await Promise.all([
 	getEmDashCollection("posts", {
@@ -27,32 +27,16 @@ if (Astro.cache?.enabled) Astro.cache.set(cacheHint);
 const visiblePosts = posts.slice(0, POSTS_PER_PAGE);
 const hasMorePosts = posts.length > POSTS_PER_PAGE;
 
-// Find the first post with a featured image for the hero
-const featuredPost = visiblePosts.find((p) => p.data.featured_image);
-const featuredIndex = featuredPost ? visiblePosts.indexOf(featuredPost) : -1;
-
-// Get remaining posts (exclude featured if found, limit to 6 for grid)
-const gridPosts = visiblePosts
-	.filter((_, i) => i !== featuredIndex)
-	.slice(0, 6);
-
-// Single batched query for tags across the featured post + grid posts.
+// Single batched query for tags across the grid posts.
 // Avoids the N+1 pattern of calling getEntryTerms() per entry.
 // Bylines are already hydrated on entry.data.bylines by getEmDashCollection.
-const tagEntryIds = [
-	...(featuredPost ? [featuredPost.data.id] : []),
-	...gridPosts.map((p) => p.data.id),
-];
-const tagsByEntry = await getTermsForEntries("posts", tagEntryIds, "tag");
+const tagsByEntry = await getTermsForEntries(
+	"posts",
+	visiblePosts.map((p) => p.data.id),
+	"tag",
+);
 
-const featuredTags = featuredPost
-	? (tagsByEntry.get(featuredPost.data.id) ?? []).map((t) => ({
-			slug: t.slug,
-			label: t.label,
-		}))
-	: [];
-
-const gridPostsWithTags = gridPosts.map((post) => ({
+const gridPostsWithTags = visiblePosts.map((post) => ({
 	post,
 	tags: (tagsByEntry.get(post.data.id) ?? []).map((t) => ({
 		slug: t.slug,
@@ -111,20 +95,6 @@ const gridPostsWithTags = gridPosts.map((post) => ({
 			</section>
 		) : (
 			<>
-				{featuredPost && (
-					<section class="band section">
-						<div class="frame">
-							<PostCard
-								post={featuredPost}
-								tags={featuredTags}
-								variant="feature"
-								headingLevel={2}
-								priority
-							/>
-						</div>
-					</section>
-				)}
-
 				{gridPostsWithTags.length > 0 && (
 					<section class="band section" aria-labelledby="latest-posts">
 						<div class="frame">
@@ -133,7 +103,7 @@ const gridPostsWithTags = gridPosts.map((post) => ({
 									Latest posts
 								</h2>
 								{hasMorePosts && (
-									<a href="/posts" class="arrow-link">
+									<a href="/blog" class="arrow-link">
 										View all<span class="sr-only"> posts</span>
 										<svg
 											viewBox="0 0 24 24"
