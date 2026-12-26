@@ -34,7 +34,7 @@ URL の一覧は切り替え前の Vercel から取得したもの。切り替�
 3. Cloudflare に直接つなぎ、切り替え後の表示を確かめる。
 
    ```bash
-   curl -sI --resolve thinceller.net:443:104.21.22.167 https://thinceller.net/
+   curl -sI --resolve "thinceller.net:443:$(dig +short new.thinceller.net A | head -1)" https://thinceller.net/
    ```
 
    200 で `cf-ray` があり、`x-vercel-id` がなければよい。
