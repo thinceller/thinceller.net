@@ -26,7 +26,7 @@ export default defineConfig({
       }),
     ],
     env: {
-      // Audience tag of the Access application that covers /_emdash.
+      // Audience tag of the Access application that covers thinceller.net/_emdash and all of new.thinceller.net.
       CF_ACCESS_AUDIENCE: bindings.text(
         'f48e4b4ac488b0e8e349dcf403aa9408591155881021442eac709bd30dde72c0',
       ),
