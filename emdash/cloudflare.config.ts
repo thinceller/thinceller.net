@@ -15,6 +15,8 @@ export default defineConfig({
 		// limits: {
 		// 	cpuMs: 300000,
 		// },
+		// EmDash publishes scheduled posts and runs maintenance from this trigger. Every minute is
+		// the interval it expects; a slower one delays scheduled posts.
 		triggers: [
 			triggers.scheduled({
 				schedule: "* * * * *",
