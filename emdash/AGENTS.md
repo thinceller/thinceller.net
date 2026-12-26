@@ -66,7 +66,7 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 
 ## Post body
 
-`src/components/PostBody.astro` maps Portable Text blocks to components in `src/components/post/`. Plain elements (paragraphs, lists, quotes) are styled by `.post-body` in `src/styles/global.css`.
+`src/components/PostBody.astro` maps Portable Text blocks to components in `src/components/post/`. Block types it does not list, such as `video`, `table`, and `htmlBlock`, use EmDash's built-in renderers. Plain elements (paragraphs, lists, quotes) are styled by `.post-body` in `src/styles/global.css`.
 
 - `codeFile` (`src/plugins/code-file/`): code with a file name. Use it instead of `filename` on the built-in `code` block, which the admin editor drops on save.
 - `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime.
