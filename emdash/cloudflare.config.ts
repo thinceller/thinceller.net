@@ -18,12 +18,15 @@ export default defineConfig({
     // EmDash publishes scheduled posts and runs maintenance from this trigger. Every minute is
     // the interval it expects; a slower one delays scheduled posts.
     triggers: [
+      // A Custom Domain cannot replace the existing apex A record, so the apex is served by a route
+      // over that record, which must stay proxied. If the route is dropped, traffic goes to the record's origin.
+      triggers.fetch({ pattern: 'thinceller.net/*', zone: 'thinceller.net' }),
       triggers.scheduled({
         schedule: '* * * * *',
       }),
     ],
     env: {
-      // Audience tag of the Access application that covers new.thinceller.net.
+      // Audience tag of the Access application that covers thinceller.net/_emdash and all of new.thinceller.net.
       CF_ACCESS_AUDIENCE: bindings.text(
         'f48e4b4ac488b0e8e349dcf403aa9408591155881021442eac709bd30dde72c0',
       ),

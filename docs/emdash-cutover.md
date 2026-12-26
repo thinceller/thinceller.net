@@ -4,10 +4,11 @@
 
 ## 仕組み
 
-`emdash/cloudflare.config.ts` の `domains` に `thinceller.net` を足してデプロイすると、Cloudflare が既存の A レコードを Worker 向けのレコードに置き換え、証明書も発行する。
+A レコード `thinceller.net` を残したままプロキシをオンにし、`emdash/cloudflare.config.ts` の `triggers.fetch`（Workers Route `thinceller.net/*`）で Worker に渡す。
 
-- **ターミナル以外（CI やエージェント）から実行した場合、確認なしで置き換わる。**
-- `domains` から外してデプロイすると、逆にレコードが消えてサイトが表示されなくなる。切り替え後は、古い設定のブランチからデプロイしない。
+- `domains` に `thinceller.net` を足す方法は使えない。既存の A レコードがあるため、エラー 100117 でデプロイに失敗する。
+- A レコードの値は Vercel の IP アドレスのまま。ルートが外れると、アクセスは Vercel に流れる。**切り替え後は、`triggers.fetch` のない古い設定からデプロイしない。**
+- Phase 5 で Vercel を撤去する前に、A レコードを消して `domains` へ移すか、値をダミーの `192.0.2.1` に変える。
 
 切り替え前の DNS:
 
@@ -29,9 +30,17 @@ URL の一覧は切り替え前の Vercel から取得したもの。切り替�
 ## 切り替え
 
 1. ゾーン `thinceller.net` の Always Use HTTPS を有効にする。現在は無効で、http から https への転送は Vercel が行っている。影響するのはプロキシ中の `blog` と `new` だけで、どちらも https で使っている。
-2. `cloudflare.config.ts` の `domains` を `['thinceller.net', 'new.thinceller.net']` にする。
-3. `emdash/` で `pnpm deploy` を実行する。
-4. 確認が済んだら、2 の変更をすぐにコミットして `main` にマージする。それまで別のデプロイをしない。
+2. `cloudflare.config.ts` の `triggers` に `triggers.fetch({ pattern: 'thinceller.net/*', zone: 'thinceller.net' })` を足し、`emdash/` で `pnpm run deploy` を実行する。ルートはプロキシがオフのままでも登録でき（2026-12-27 に確認）、その間、本番は変わらない。
+3. Cloudflare に直接つなぎ、切り替え後の表示を確かめる。
+
+   ```bash
+   curl -sI --resolve "thinceller.net:443:$(dig +short new.thinceller.net A | head -1)" https://thinceller.net/
+   ```
+
+   200 で `cf-ray` があり、`x-vercel-id` がなければよい。
+
+4. DNS > Records で A レコード `thinceller.net` のプロキシをオンにする。
+5. 2 の変更をすぐにコミットして `main` にマージする。それまで別のデプロイをしない。
 
 DNS の古い値が残っている間は、これまでどおり Vercel が応答する。Vercel のプロジェクトとドメイン設定は残しておく。
 
@@ -46,17 +55,13 @@ DNS の古い値が残っている間は、これまでどおり Vercel が応�
 - [ ] 記事を編集して公開すると、公開ページに反映される
 - [ ] Web Analytics にアクセスが記録される
 - [ ] EmDash の「設定 > 一般」のサイト URL が `https://thinceller.net` になっている
+- [ ] EmDash のステージング設定（`site:staging`）がオフになっている。初期値はオンで、`EmDashHead` を使うと `noindex` が付く。現在のテンプレートは使っていないため影響はない
 
 ## 切り戻し
 
 直前のデプロイだけに問題がある場合は、DNS を変えずに Worker を前のバージョンへ戻す。
 
-Vercel へ戻す場合は、ビルドに依存しないようダッシュボードで行う。1 と 2 の間は名前解決ができないため、続けて行う。
-
-1. Workers & Pages > `thinceller-net-emdash` > Settings > Domains & Routes で `thinceller.net` を外す。
-2. DNS > Records で A レコード `thinceller.net` → `216.198.79.1`（プロキシなし）を作る。
-3. `https://thinceller.net/` の応答ヘッダーに `x-vercel-id` があることを確認する。
-4. `domains` から `thinceller.net` を外してコミットする。
+Vercel へ戻す場合は、ダッシュボードの DNS > Records で A レコード `thinceller.net` のプロキシをオフにする。ルートと Worker はそのままでよい。DNS の反映に数分かかる。`https://thinceller.net/` の応答ヘッダーに `x-vercel-id` があれば完了。
 
 戻す前に、Vercel の証明書が有効なことを次のコマンドで確かめる。切り替え後は Vercel が証明書を更新できず、期限が切れると戻せなくなる。
 
