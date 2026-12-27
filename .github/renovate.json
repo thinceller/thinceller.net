@@ -18,7 +18,11 @@
     "labels": ["dependencies", "automerge: enabled"]
   },
   "nix": {
-    "enabled": true
+    "enabled": true,
+    "lockFileMaintenance": {
+      "enabled": true,
+      "schedule": ["every weekend"]
+    }
   },
   "packageRules": [
     {
@@ -26,7 +30,7 @@
       "groupName": "EmDash packages"
     },
     {
-      "matchPackageNames": ["/^textlint/", "@textlint/*"],
+      "matchPackageNames": ["/^textlint/", "@textlint/*", "@textlint-ja/*"],
       "groupName": "textlint packages"
     },
     {
