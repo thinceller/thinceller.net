@@ -21,10 +21,11 @@ const node = (
   props: Record<string, unknown>,
 ) => ({ type, props: { ...props, style } });
 
+/** `complete` is false when a glyph or emoji could not be fetched and is missing. */
 export async function renderPostImage(
   title: string,
   origin: string,
-): Promise<Response> {
+): Promise<{ image: ArrayBuffer; complete: boolean }> {
   const [bold, regular, avatar] = await Promise.all([
     asset('/fonts/NOTONOTO35HS-Bold.ttf', origin),
     asset('/fonts/NOTONOTO35HS-Regular.ttf', origin),
@@ -81,14 +82,20 @@ export async function renderPostImage(
     },
   );
 
-  return ImageResponse.async(card as VNode, {
+  let complete = true;
+  const response = await ImageResponse.async(card as VNode, {
     width: 1200,
     height: 630,
-    // The library's default is immutable for a year, but titles can change.
-    headers: { 'Cache-Control': 'public, max-age=0, must-revalidate' },
     fonts: [
       { name: 'NOTONOTO', data: regular, weight: 400, style: 'normal' },
       { name: 'NOTONOTO', data: bold, weight: 700, style: 'normal' },
     ],
+    loadAdditionalAsset: async (_language, _segment, next) => {
+      const asset = await next();
+      if (asset.length === 0) complete = false;
+      return asset;
+    },
   });
+  const image = await response.arrayBuffer();
+  return { image, complete };
 }

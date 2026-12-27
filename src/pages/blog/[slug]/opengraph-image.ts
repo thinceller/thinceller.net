@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { decodeSlug, getEmDashEntry } from 'emdash';
-import { renderPostImage } from '../../../lib/og-image';
+import { getPostImage } from '../../../lib/og-image-cache';
 
 export const GET: APIRoute = async ({ params, cache, url }) => {
   const slug = decodeSlug(params.slug);
@@ -11,5 +11,11 @@ export const GET: APIRoute = async ({ params, cache, url }) => {
   cache?.set(cacheHint);
   if (!entry) return new Response(null, { status: 404 });
 
-  return renderPostImage(entry.data.title, url.origin);
+  return new Response(await getPostImage(entry.data.title, url.origin), {
+    headers: {
+      'Content-Type': 'image/png',
+      // Titles can change, so browsers must check for a new image.
+      'Cache-Control': 'public, max-age=0, must-revalidate',
+    },
+  });
 };

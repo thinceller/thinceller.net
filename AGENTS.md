@@ -56,6 +56,8 @@ thinceller.net: a personal site and tech blog in Japanese, ported from Next.js. 
 | Feeds                              | `/blog/rss.xml`, `/blog/atom.xml`                             |
 | Sitemaps                           | `/sitemap.xml`, `/blog/sitemap.xml`, `/blog/tags/sitemap.xml` |
 
+Post social images are drawn once per title and stored in R2 under `og/`. After changing how they look, including the fonts and avatar in `public/`, increase `DESIGN_VERSION` in `src/lib/og-image-cache.ts`.
+
 Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 
 ## Schema
