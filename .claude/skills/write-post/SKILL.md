@@ -12,7 +12,7 @@ description: |
 
 以下のスタイルガイドを必ず読んでから作業を開始すること:
 
-@references/writing-style-guide.md
+`.claude/skills/review-post/references/writing-style-guide.md`
 
 ## ワークフロー
 

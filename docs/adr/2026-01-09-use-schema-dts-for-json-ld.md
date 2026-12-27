@@ -16,8 +16,6 @@ SEO対策として、各ページにJSON-LD形式の構造化データを追加�
 
 ライブラリ選定では、TypeScript型安全性、実行時バンドルサイズ、保守性を考慮する必要があった。
 
-参考: [JSON-LD実装計画](../json-ld-implementation-plan.md)
-
 ## Decision
 
 JSON-LD構造化データの実装に **schema-dts** (Google公式) を使用する。

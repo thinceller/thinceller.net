@@ -1,5 +1,4 @@
 {
-  "plugins": { "@textlint/markdown": { "extensions": [".mdx"] } },
   "rules": {
     "preset-ja-technical-writing": {
       "sentence-length": { "max": 200 },

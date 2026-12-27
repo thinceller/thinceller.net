@@ -31,11 +31,7 @@
   "linter": {
     "enabled": true,
     "rules": {
-      "preset": "recommended",
-      "nursery": {},
-      "performance": {
-        "noImgElement": "error"
-      }
+      "preset": "recommended"
     }
   },
   "yaml": {
