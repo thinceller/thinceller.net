@@ -18,8 +18,8 @@ export default defineConfig({
     // EmDash publishes scheduled posts and runs maintenance from this trigger. Every minute is
     // the interval it expects; a slower one delays scheduled posts.
     triggers: [
-      // A Custom Domain cannot replace the existing apex A record, so the apex is served by a route
-      // over that record, which must stay proxied. If the route is dropped, traffic goes to the record's origin.
+      // The apex is served by a route over a proxied placeholder A record (192.0.2.1). If the route
+      // is dropped or the record stops being proxied, the site goes down.
       triggers.fetch({ pattern: 'thinceller.net/*', zone: 'thinceller.net' }),
       triggers.scheduled({
         schedule: '* * * * *',

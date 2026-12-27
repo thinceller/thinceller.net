@@ -1,10 +1,8 @@
 # CLAUDE.md
 
-This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
+EmDash（Astro ベースの CMS）で動く個人ブログ。Cloudflare Workers・D1・R2 にデプロイする。ページ構成・スキーマ・キャッシュ・スタイルの規約は AGENTS.md にある。
 
-## プロジェクト概要
-
-Next.js (App Router) + MDX の個人ブログサイト。Vercelにデプロイ。
+@AGENTS.md
 
 ## 開発環境
 
@@ -14,18 +12,18 @@ Next.js (App Router) + MDX の個人ブログサイト。Vercelにデプロイ�
 ## コマンド
 
 ```bash
-pnpm dev          # 開発サーバー（Turbopack）
+pnpm dev          # 開発サーバー（http://localhost:4321）
 pnpm build        # プロダクションビルド
 pnpm lint         # Biome lint
 pnpm format       # Biome format
-pnpm typecheck    # 型チェック ※事前にpnpm buildが必要
-pnpm lint:post    # 日本語記事のtextlint
-pnpm test:e2e     # Playwright E2Eテスト（ビルド→起動→テスト）
-pnpm test:e2e:ui  # Playwright UIモードでE2Eテスト
+pnpm typecheck    # 型チェック
+pnpm test:e2e     # Playwright E2E テスト（開発サーバーに対して実行）
+pnpm run deploy   # 本番（thinceller.net）へデプロイ
 ```
 
-コード変更後は必ず実行: `pnpm lint && pnpm format && pnpm typecheck`
-バンドルサイズ確認: `pnpm build:analyze`
+コード変更後は必ず実行: `pnpm lint && pnpm format && pnpm typecheck && pnpm build`
+
+デプロイは手動で、CI からは行わない。`pnpm deploy` は pnpm の組み込みコマンドなので、必ず `pnpm run deploy` を使う。ステージング環境はなく、`new.thinceller.net` も本番と同じ Worker を指す。
 
 ## コードスタイル
 
@@ -33,17 +31,10 @@ Biome使用（ESLint/Prettier不使用）:
 
 - JS引用符: シングルクォート / JSX引用符: ダブルクォート
 - 行幅80文字、インデント2スペース、末尾カンマ・セミコロン常時
-- img要素禁止 → `next/image` の `<Image>` を使用
-
-新規UI要素追加時は既存の色・余白・ボーダー・装飾を流用し、独自値を避けて統一感を保つ。
 
 ## ブログ記事
 
-- 配置: `_posts/YYYY-MM-DD-title.mdx`
-- 必須フロントマター: `title`, `description`, `publishedTime`（ISO8601）
-- オプション: `modifiedTime`, `tags`
-- 画像は `public/images/` に配置
-- Mermaid.js対応（`mermaid` コードブロック）
+記事はリポジトリにはなく、EmDash の管理画面（`/_emdash/admin`）で書いて D1 に保存する。
 
 ## Git規約
 

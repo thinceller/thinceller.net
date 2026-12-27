@@ -13,7 +13,7 @@ ADRs are a way to record the rationale behind architectural decisions made on a 
 ## How to create an ADR
 
 ```sh
-pnpm new:adr
+/write-adr
 ```
 
 ## References

@@ -2,7 +2,9 @@
 
 ## Status
 
-accepted
+superseded
+
+Superseded by [Migrate to EmDash and Cloudflare Workers](2026-12-27-migrate-to-emdash-and-cloudflare.md)
 
 ## Context
 

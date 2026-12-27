@@ -140,7 +140,7 @@ type BlogPostingOptions = {
 export function createBlogPostingEntity(
   options: BlogPostingOptions,
 ): BlogPosting {
-  const url = `${BLOG_URL}/blog/${options.slug}`;
+  const url = `${BLOG_URL}/blog/${encodeURIComponent(options.slug)}`;
   return {
     '@type': 'BlogPosting',
     '@id': `${url}#blogposting`,

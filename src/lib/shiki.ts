@@ -1,31 +1,52 @@
-import type { HighlighterCore } from 'shiki/core';
-import { createHighlighterCore } from 'shiki/core';
-import { createOnigurumaEngine } from 'shiki/engine/oniguruma';
+import { createHighlighterCore, type HighlighterCore } from 'shiki/core';
+import { createJavaScriptRegexEngine } from 'shiki/engine/javascript';
 
-let highlighterInstance: HighlighterCore | null = null;
+let highlighter: Promise<HighlighterCore> | undefined;
 
-export const getHighlighter = async () => {
-  if (highlighterInstance) {
-    return highlighterInstance;
-  }
-
-  highlighterInstance = await createHighlighterCore({
-    themes: [import('@shikijs/themes/night-owl')],
+// The JavaScript engine is used because Workers cannot compile the default
+// engine's inlined WebAssembly at runtime.
+const getHighlighter = (): Promise<HighlighterCore> => {
+  highlighter ??= createHighlighterCore({
+    themes: [import('shiki/themes/night-owl.mjs')],
     langs: [
-      import('@shikijs/langs/javascript'),
-      import('@shikijs/langs/typescript'),
-      import('@shikijs/langs/tsx'),
-      import('@shikijs/langs/shell'),
-      import('@shikijs/langs/json'),
-      import('@shikijs/langs/yaml'),
-      import('@shikijs/langs/markdown'),
-      import('@shikijs/langs/css'),
-      import('@shikijs/langs/html'),
-      import('@shikijs/langs/bash'),
-      import('@shikijs/langs/rust'),
+      import('shiki/langs/astro.mjs'),
+      import('shiki/langs/bash.mjs'),
+      import('shiki/langs/css.mjs'),
+      import('shiki/langs/diff.mjs'),
+      import('shiki/langs/html.mjs'),
+      import('shiki/langs/javascript.mjs'),
+      import('shiki/langs/json.mjs'),
+      import('shiki/langs/jsonc.mjs'),
+      import('shiki/langs/markdown.mjs'),
+      import('shiki/langs/nix.mjs'),
+      import('shiki/langs/rust.mjs'),
+      import('shiki/langs/sql.mjs'),
+      import('shiki/langs/toml.mjs'),
+      import('shiki/langs/tsx.mjs'),
+      import('shiki/langs/typescript.mjs'),
+      import('shiki/langs/yaml.mjs'),
     ],
-    engine: createOnigurumaEngine(() => import('shiki/wasm')),
+    engine: createJavaScriptRegexEngine({ forgiving: true }),
   });
-
-  return highlighterInstance;
+  return highlighter;
 };
+
+const PRE_CLASS =
+  'overflow-x-auto rounded-md p-4 mb-6 border border-gray-700 dark:border-gray-600';
+
+export async function highlight(code: string, language = ''): Promise<string> {
+  const shiki = await getHighlighter();
+  const known =
+    shiki.getLoadedLanguages().includes(language) || language === 'text';
+  return shiki.codeToHtml(code, {
+    lang: known ? language : 'text',
+    theme: 'night-owl',
+    transformers: [
+      {
+        pre(node) {
+          this.addClassToHast(node, PRE_CLASS);
+        },
+      },
+    ],
+  });
+}
