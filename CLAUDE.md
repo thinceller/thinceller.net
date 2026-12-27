@@ -18,12 +18,15 @@ pnpm lint         # Biome lint
 pnpm format       # Biome format
 pnpm typecheck    # 型チェック
 pnpm test:e2e     # Playwright E2E テスト（開発サーバーに対して実行）
-pnpm run deploy   # 本番（thinceller.net）へデプロイ
+pnpm run deploy   # 本番（thinceller.net）へ手動でデプロイ
+pnpm preview:sync # 公開記事と画像を本番からプレビュー用の D1・R2 へコピー
 ```
 
 コード変更後は必ず実行: `pnpm lint && pnpm format && pnpm typecheck && pnpm build`
 
-デプロイは手動で、CI からは行わない。`pnpm deploy` は pnpm の組み込みコマンドなので、必ず `pnpm run deploy` を使う。ステージング環境はなく、`new.thinceller.net` も本番と同じ Worker を指す。
+main にマージすると Workers Builds が本番へデプロイし、ほかのブランチへの push では Worker Previews にプレビューを作る。ビルドの設定は Cloudflare のダッシュボードにあり、`pnpm run deploy` と `npx cf previews deploy` を呼ぶ。`pnpm deploy` は pnpm の組み込みコマンドなので、手動でも必ず `pnpm run deploy` を使う。`new.thinceller.net` は本番と同じ Worker を指す。
+
+プレビューは専用の D1・R2・KV を使い、全ブランチで共有する。バインディングを `cloudflare.config.ts` に足すときは、`isPreview` で本番と分ける。
 
 ## コードスタイル
 

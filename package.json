@@ -13,6 +13,7 @@
     "build": "astro build",
     "preview": "astro preview",
     "deploy": "astro build && cf deploy --prebuilt",
+    "preview:sync": "node scripts/sync-preview-content.ts",
     "typecheck": "astro check",
     "test:e2e": "playwright test",
     "lint": "biome check",
