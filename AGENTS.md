@@ -72,6 +72,14 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 - `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime.
 - Code is highlighted by Shiki. A new language must be added to `src/lib/shiki.ts`.
 
+## Review panel
+
+`src/plugins/review/` adds a 校正 panel to the post editor's settings. It runs textlint on the unsaved body in a Web Worker in the browser, so it adds nothing to the Cloudflare Worker's code or CPU time.
+
+- `.textlintrc.json` sets the rules here and for the textlint CLI. A new rule or preset must also be imported in `lint.worker.ts`.
+- Portable Text is turned into textlint's syntax tree directly (`portable-text.ts`). Only text blocks are checked, not code, embeds, tables, or the title and excerpt.
+- `browser/` and the aliases in `astro.config.mjs` replace the Node modules that textlint's rules import.
+
 ## Caching
 
 Public pages are stored in the Workers Cache for a day and purged by tag when a post changes (`routeRules` in `astro.config.mjs`). Add a rule for every new public page that reads posts. Throw when a query fails (`getPosts` does), so that an empty page is never cached.
