@@ -24,7 +24,7 @@ pnpm preview:sync # 公開記事と画像を本番からプレビュー用の D1
 
 コード変更後は必ず実行: `pnpm lint && pnpm format && pnpm typecheck && pnpm build`
 
-main にマージすると Workers Builds が本番へデプロイし、ほかのブランチへの push では Worker Previews にプレビューを作る。ビルドの設定は Cloudflare のダッシュボードにあり、`pnpm run deploy` と `npx cf previews deploy` を呼ぶ。`pnpm deploy` は pnpm の組み込みコマンドなので、手動でも必ず `pnpm run deploy` を使う。`new.thinceller.net` は本番と同じ Worker を指す。
+main にマージすると Workers Builds が本番へデプロイし、ほかのブランチへの push では Worker Previews にプレビューを作る。ビルドの設定は Cloudflare のダッシュボードにあり、`pnpm run deploy` と `npx cf previews deploy` を呼ぶ。`pnpm deploy` は pnpm の組み込みコマンドなので、手動でも必ず `pnpm run deploy` を使う。
 
 プレビューは専用の D1・R2・KV を使い、全ブランチで共有する。バインディングを `cloudflare.config.ts` に足すときは、`isPreview` で本番と分ける。
 
