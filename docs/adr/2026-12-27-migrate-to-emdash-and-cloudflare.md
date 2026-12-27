@@ -30,7 +30,7 @@ Astro ベースの CMS である **EmDash** に移行し、**Cloudflare Workers 
 - ファイル名付きのコードは専用ブロックで表す。標準のコードブロックは、管理画面で保存するとファイル名が消えるため
 - Callout、Mermaid、ツイートの埋め込みは、既存の記事で使っていないため移植しない（[#1492](https://github.com/thinceller/thinceller.net/issues/1492)）
 
-`thinceller.net` は Custom Domain ではなく、Workers Route とプロキシ中の A レコードで Worker につなぐ。既存の A レコードがあると Custom Domain を登録できず（エラー 100117）、レコードを消すとサイトが止まる時間ができるため。
+移行時は `thinceller.net` を Custom Domain ではなく、Workers Route とプロキシ中の A レコードで Worker につないだ（下の追記で変更済み）。既存の A レコードがあると Custom Domain を登録できず（エラー 100117）、レコードを消すとサイトが止まる時間ができるため。
 
 **2026-12-27 追記:** `thinceller.net` も Custom Domain に変更した。Vercel がなくなり、A レコードはダミーになっていたため。`cf deploy` では既存の A レコードを置き換えられず、同じエラー 100117 で失敗したので、API で A レコードを消した直後に Custom Domain を登録し、表示を確認してから Route を消した。移行の確認に使った `new.thinceller.net` は廃止した。
 
