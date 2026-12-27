@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import cloudflare from '@astrojs/cloudflare';
 import { cacheCloudflare } from '@astrojs/cloudflare/cache';
 import react from '@astrojs/react';
@@ -7,6 +8,7 @@ import { defineConfig } from 'astro/config';
 import emdash from 'emdash/astro';
 import { codeFilePlugin } from './src/plugins/code-file/index.ts';
 import { linkCardPlugin } from './src/plugins/link-card/index.ts';
+import { reviewPlugin } from './src/plugins/review/index.ts';
 
 const DAY = 60 * 60 * 24;
 
@@ -18,6 +20,11 @@ const posts = {
   swr: DAY,
   tags: ['posts', 'emdash:taxonomy:tag', 'all'],
 };
+
+const browserModule = (name) =>
+  fileURLToPath(
+    new URL(`./src/plugins/review/browser/${name}.cjs`, import.meta.url),
+  );
 
 export default defineConfig({
   output: 'server',
@@ -44,13 +51,33 @@ export default defineConfig({
   },
   // The Next.js site served its social image here, and shared links still point to it.
   redirects: { '/opengraph-image': '/images/opengraph-image.png' },
-  vite: { plugins: [tailwindcss()] },
+  vite: {
+    plugins: [tailwindcss()],
+    resolve: {
+      // textlint's rules import these, and Vite gives browsers empty modules for Node's APIs.
+      alias: {
+        assert: browserModule('assert'),
+        path: 'path-browserify',
+        untildify: browserModule('untildify'),
+      },
+    },
+    // Only the review worker imports these. Vite would find them on its first run and reload the editor.
+    optimizeDeps: {
+      include: [
+        '@textlint/kernel',
+        '@textlint-ja/textlint-rule-preset-ai-writing',
+        'textlint-rule-preset-ja-spacing',
+        'textlint-rule-preset-ja-technical-writing',
+        'textlint-rule-spellcheck-tech-word',
+      ],
+    },
+  },
   integrations: [
     react(),
     emdash({
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
       storage: r2({ binding: 'MEDIA' }),
-      plugins: [codeFilePlugin(), linkCardPlugin()],
+      plugins: [codeFilePlugin(), linkCardPlugin(), reviewPlugin()],
       // Cached pages are shared, so the toolbar cannot be rendered into them.
       toolbar: 'client',
       auth: access({
