@@ -18,7 +18,7 @@ export default defineConfig(({ isPreview }) => ({
     compatibilityDate: '2026-02-24',
     compatibilityFlags: ['nodejs_compat'],
     entrypoint: './src/worker.ts',
-    domains: ['new.thinceller.net'],
+    domains: ['thinceller.net'],
     previewUrls: true,
     // The D1 primary runs in Osaka (KIX). Every render makes several D1 round trips, so keep the Worker beside it.
     placement: { mode: 'targeted', region: 'aws:ap-northeast-3' },
@@ -34,18 +34,12 @@ export default defineConfig(({ isPreview }) => ({
     triggers: isPreview
       ? undefined
       : [
-          // The apex is served by a route over a proxied placeholder A record (192.0.2.1). If the route
-          // is dropped or the record stops being proxied, the site goes down.
-          triggers.fetch({
-            pattern: 'thinceller.net/*',
-            zone: 'thinceller.net',
-          }),
           triggers.scheduled({
             schedule: '* * * * *',
           }),
         ],
     env: {
-      // Audience tag of the Access application that covers thinceller.net/_emdash and all of new.thinceller.net.
+      // Audience tag of the Access application that covers thinceller.net/_emdash.
       CF_ACCESS_AUDIENCE: bindings.text(
         'f48e4b4ac488b0e8e349dcf403aa9408591155881021442eac709bd30dde72c0',
       ),
