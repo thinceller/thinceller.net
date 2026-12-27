@@ -45,13 +45,13 @@ const jsonLd = createGraphJsonLd([
       tags.map(([tag, count]) => (
         <a
           href={tagPath(tag)}
-          class="flex items-center justify-between p-4 border border-gray-200 dark:border-gray-700 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
+          class="flex items-center justify-between p-4 border border-line rounded-lg hover:bg-gray-50 dark:hover:bg-gray-800 transition-colors"
         >
           <span class="text-lg">
-            <span class="text-gray-600 dark:text-gray-400">#</span>
+            <span class="text-muted">#</span>
             {tag}
           </span>
-          <span class="text-sm text-gray-500 dark:text-gray-400">
+          <span class="text-sm text-faint">
             {count}件の記事
           </span>
         </a>

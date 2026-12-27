@@ -86,4 +86,15 @@ Public pages are stored in the Workers Cache for a day and purged by tag when a 
 
 ## Style
 
-Tailwind CSS v4 with the default theme plus the `text-custom-*` sizes. Dark mode follows `data-theme` on `<html>`. Reuse the existing colours, spacing, and borders. Biome formats and lints the repository (`pnpm lint`).
+Tailwind CSS v4 with the default theme plus the `text-custom-*` sizes. Dark mode follows `data-theme` on `<html>`. Reuse the existing spacing and borders. Biome formats and lints the repository (`pnpm lint`).
+
+Colours are named by role in `src/styles/global.css`, and each switches between its light and dark value by itself. Use these instead of a `gray-*`/`blue-*` pair with `dark:`:
+
+| Role                             | Classes                                                  |
+| -------------------------------- | -------------------------------------------------------- |
+| Page, card background            | `bg-canvas`, `bg-surface`                                |
+| Text: default, secondary, faint  | `text-ink`, `text-muted`, `text-faint`                   |
+| Border: default, subtle, card    | `border-line`, `border-line-subtle`, `border-line-card`  |
+| Link: in text, standalone, hover | `text-link`, `text-link-strong`, `hover:text-link-hover` |
+
+Rarely used colours stay plain `dark:` pairs.
