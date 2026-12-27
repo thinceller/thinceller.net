@@ -82,7 +82,7 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 
 ## Caching
 
-Public pages are stored in the Workers Cache for a day and purged by tag when a post changes (`routeRules` in `astro.config.mjs`). Add a rule for every new public page that reads posts. Throw when a query fails (`getPosts` does), so that an empty page is never cached.
+Public pages are stored in the Workers Cache for a day and purged by tag when a post changes (`routeRules` in `astro.config.mjs`). A post's social image is kept for up to 30 days and purged only when that post changes. Every deploy empties the cache. Add a rule for every new public page that reads posts. Throw when a query fails (`getPosts` does), so that an empty page is never cached.
 
 ## Style
 

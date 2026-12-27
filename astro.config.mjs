@@ -41,7 +41,9 @@ export default defineConfig({
     '/': { ...posts, maxAge: 60 * 60 },
     '/blog': posts,
     '/blog/[slug]': posts,
-    '/blog/[slug]/opengraph-image': posts,
+    // The route adds the post's own tag. Without "posts", a change to another post
+    // does not purge the image, which is slow to draw.
+    '/blog/[slug]/opengraph-image': { ...posts, tags: ['all'] },
     '/blog/tags': posts,
     '/blog/tags/[tag]': posts,
     '/blog/rss.xml': posts,
