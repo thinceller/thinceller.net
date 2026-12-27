@@ -11,7 +11,7 @@ const { headings } = Astro.props;
 {
   headings.length > 0 && (
     <nav aria-label="目次" id="toc">
-      <h2 class="text-sm font-semibold text-gray-900 dark:text-gray-100 mb-4">
+      <h2 class="text-sm font-semibold text-ink mb-4">
         目次
       </h2>
       <ul class="space-y-2 text-sm">
@@ -19,7 +19,7 @@ const { headings } = Astro.props;
           <li class:list={{ 'ml-4': level === 3 }}>
             <a
               href={`#${id}`}
-              class="block py-1 transition-colors duration-200 text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 aria-[current]:text-blue-500 dark:aria-[current]:text-blue-400 aria-[current]:font-medium"
+              class="block py-1 transition-colors duration-200 text-muted hover:text-gray-900 dark:hover:text-gray-200 aria-[current]:text-link! aria-[current]:font-medium"
             >
               {text}
             </a>

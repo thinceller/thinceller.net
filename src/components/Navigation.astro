@@ -11,10 +11,9 @@ const isActive = (href: string): boolean =>
 
 const baseClass =
   'px-3 py-2 rounded-md font-semibold transition-colors duration-200';
-const activeClass =
-  'bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300';
+const activeClass = 'bg-blue-100 dark:bg-blue-900 text-link-hover';
 const inactiveClass =
-  'text-blue-500 dark:text-blue-400 hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-blue-700 dark:hover:text-blue-300';
+  'text-link hover:bg-blue-50 dark:hover:bg-blue-900 hover:text-link-hover';
 const linkProps = (href: string) => ({
   href,
   class: `${baseClass} ${isActive(href) ? activeClass : inactiveClass}`,
@@ -53,7 +52,7 @@ const linkProps = (href: string) => ({
   <div
     id="mobile-menu"
     hidden
-    class="absolute top-16 left-0 right-0 z-10 md:hidden bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-800"
+    class="absolute top-16 left-0 right-0 z-10 md:hidden bg-canvas border-b border-line-subtle"
   >
     <div class="flex flex-wrap px-4 py-2">
       {navItems.map(({ href, label }) => <a {...linkProps(href)}>{label}</a>)}

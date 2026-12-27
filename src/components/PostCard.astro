@@ -11,12 +11,12 @@ const { post, titleLevel: Title = 'h2' } = Astro.props;
 ---
 
 <article
-  class="relative bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-md p-4 hover:shadow-md transition-shadow"
+  class="relative bg-surface border border-line-card rounded-md p-4 hover:shadow-md transition-shadow"
 >
   <Title class="text-base font-semibold mb-1">
     <a
       href={`/blog/${encodeURIComponent(post.slug)}`}
-      class="text-gray-900 dark:text-gray-100 hover:text-blue-600 dark:hover:text-blue-400 transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-sm"
+      class="text-ink hover:text-link-strong transition-colors focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 rounded-sm"
     >
       {post.title}<span class="absolute inset-0" aria-hidden="true"></span>
     </a>

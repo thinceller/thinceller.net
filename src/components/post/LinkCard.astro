@@ -16,26 +16,26 @@ const ogp = (await (Astro.locals.ogp?.get(url) ?? fetchOgp(url))) ?? {
   href={url}
   target="_blank"
   rel="noopener noreferrer"
-  class="block my-6 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-md overflow-hidden hover:shadow-md transition-shadow focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
+  class="block my-6 bg-surface border border-line rounded-md overflow-hidden hover:shadow-md transition-shadow focus:outline-hidden focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2"
 >
   <div class="flex flex-row h-32">
     <div class="flex-1 min-w-0 p-4 flex flex-col justify-between">
       <div>
         <p
-          class="font-semibold text-gray-900 dark:text-gray-100 mb-1 line-clamp-2"
+          class="font-semibold text-ink mb-1 line-clamp-2"
         >
           {ogp.title}
         </p>
         {
           ogp.description && (
-            <p class="text-sm text-gray-600 dark:text-gray-400 mb-1 line-clamp-1">
+            <p class="text-sm text-muted mb-1 line-clamp-1">
               {ogp.description}
             </p>
           )
         }
       </div>
       <div
-        class="flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400"
+        class="flex items-center gap-2 text-sm text-faint"
       >
         <img
           src={`https://www.google.com/s2/favicons?domain=${hostname}`}
