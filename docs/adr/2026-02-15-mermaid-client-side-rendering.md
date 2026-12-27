@@ -17,8 +17,6 @@ Superseded by [Migrate to EmDash and Cloudflare Workers](2026-12-27-migrate-to-e
 - サイトのパフォーマンスへの影響を最小化
 - Vercelデプロイ環境での安定性
 
-参考: [Mermaid実装計画](../mermaid-implementation-plan.md)
-
 ## Decision
 
 Mermaid.jsダイアグラムは **クライアントサイドレンダリング** で実装する。
