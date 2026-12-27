@@ -1,18 +1,10 @@
-import dayjs from 'dayjs';
-import timezone from 'dayjs/plugin/timezone';
-import utc from 'dayjs/plugin/utc';
+const formatter = new Intl.DateTimeFormat('en-CA', {
+  timeZone: 'Asia/Tokyo',
+  year: 'numeric',
+  month: '2-digit',
+  day: '2-digit',
+});
 
-const tz = 'Asia/Tokyo';
-dayjs.extend(utc);
-dayjs.extend(timezone);
-dayjs.tz.setDefault(tz);
-
-/**
- * @param dateString ISO8601 date string
- * @returns formatted date string (e.g. 2020-01-01)
- */
-export const formatDate = (dateString: string): string => {
-  const date = dayjs(dateString).tz();
-
-  return date.format('YYYY-MM-DD');
-};
+/** Formats an ISO 8601 date as YYYY-MM-DD in Japan time. */
+export const formatDate = (date: string): string =>
+  formatter.format(new Date(date));

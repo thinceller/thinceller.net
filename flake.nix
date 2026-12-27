@@ -1,5 +1,5 @@
 {
-  description = "thinceller.net - Next.js blog site";
+  description = "thinceller.net - EmDash blog site";
 
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixpkgs-unstable";

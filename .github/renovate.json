@@ -22,8 +22,8 @@
   },
   "packageRules": [
     {
-      "matchPackageNames": "@opennextjs/*",
-      "groupName": "OpenNext packages"
+      "matchPackageNames": ["emdash", "@emdash-cms/*"],
+      "groupName": "EmDash packages"
     },
     {
       "matchPackageNames": ["/^textlint/", "@textlint/*"],

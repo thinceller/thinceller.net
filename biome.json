@@ -4,9 +4,11 @@
   "files": {
     "includes": [
       "**",
-      "!emdash/.agents",
-      "!emdash/.claude",
-      "!emdash/emdash-env.d.ts"
+      "!.agents",
+      "!.claude/skills/building-emdash-site",
+      "!.claude/skills/creating-plugins",
+      "!.claude/skills/emdash-cli",
+      "!emdash-env.d.ts"
     ]
   },
   "css": {
@@ -72,23 +74,6 @@
             "noUnusedVariables": "off"
           },
           "style": { "useConst": "off", "useImportType": "off" }
-        }
-      }
-    },
-    {
-      "includes": [
-        "**/src/app/**/opengraph-image.tsx",
-        "**/src/app/**/opengraph-image.png/route.tsx"
-      ],
-      "linter": {
-        "rules": {
-          "a11y": {
-            "useAltText": "off"
-          },
-          "nursery": {},
-          "performance": {
-            "noImgElement": "off"
-          }
         }
       }
     }

@@ -1,6 +1,4 @@
 {
-  "textlint.autoFixOnSave": true,
-  "textlint.languages": ["mdx"],
   "typescript.tsdk": "node_modules/typescript/lib",
   "editor.codeActionsOnSave": {
     "source.fixAll.biome": "explicit",

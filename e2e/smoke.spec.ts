@@ -1,31 +1,5 @@
-import fs from 'node:fs';
-import path from 'node:path';
-import { expect, test } from '@playwright/test';
-
-/**
- * _posts/ディレクトリを走査し、publishedTimeが最新の記事slugを返す。
- * 新記事追加時もテストが自動的に最新記事を対象とする。
- */
-function getLatestPostSlug(): string {
-  const postsDir = path.join(process.cwd(), '_posts');
-  const files = fs.readdirSync(postsDir).filter((f) => f.endsWith('.mdx'));
-
-  const posts = files.map((file) => {
-    const content = fs.readFileSync(path.join(postsDir, file), 'utf8');
-    const match = content.match(/publishedTime:\s*["']?([^"'\n]+)["']?/);
-    return {
-      slug: file.replace(/\.mdx$/, ''),
-      publishedTime: match?.[1] ?? '',
-    };
-  });
-
-  posts.sort((a, b) => (a.publishedTime > b.publishedTime ? -1 : 1));
-  const slug = posts[0]?.slug;
-  if (!slug) throw new Error('No posts found in _posts directory');
-  return slug;
-}
-
-const latestPostSlug = getLatestPostSlug();
+import { expect, type Page, test } from '@playwright/test';
+import { DRAFT, POST, POST_DATE, POST_PATH, TAG, TAG_PATH } from './fixtures';
 
 test.describe('ページ表示確認', () => {
   test('トップページ（/）が正常に表示される', async ({ page }) => {
@@ -33,6 +7,12 @@ test.describe('ページ表示確認', () => {
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('main')).toBeVisible();
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+
+    const avatar = page.getByRole('img', { name: "thinceller's avatar" });
+    await expect(avatar).toHaveJSProperty('complete', true);
+    expect(
+      await avatar.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    ).toBeGreaterThan(0);
   });
 
   test('Aboutページ（/about）が正常に表示される', async ({ page }) => {
@@ -41,217 +21,220 @@ test.describe('ページ表示確認', () => {
     await expect(page.getByRole('main')).toBeVisible();
   });
 
-  test('ブログ一覧ページ（/blog）が記事一覧を表示する', async ({ page }) => {
+  test('ブログ一覧ページ（/blog）が公開済みの記事だけを表示する', async ({
+    page,
+  }) => {
     const response = await page.goto('/blog');
     expect(response?.status()).toBe(200);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-    // PostCardコンポーネントはarticle要素を使用する
-    await expect(page.getByRole('article').first()).toBeVisible();
+    await expect(page.getByRole('link', { name: POST.title })).toBeVisible();
+    await expect(page.getByText(DRAFT.title)).toHaveCount(0);
   });
 
   test('記事詳細ページが本文を表示する', async ({ page }) => {
-    const response = await page.goto(`/blog/${latestPostSlug}`);
+    const response = await page.goto(POST_PATH);
     expect(response?.status()).toBe(200);
-    // 記事本文のarticle要素（最初の要素がメインコンテンツ）
-    await expect(page.getByRole('article').first()).toBeVisible();
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+    await expect(page.getByRole('heading', { level: 1 })).toHaveText(
+      POST.title,
+    );
+    await expect(page.getByText(`${POST_DATE} 公開`)).toBeVisible();
+
+    const article = page.getByRole('article').first();
+    await expect(article).toContainText('本文の段落です');
+    await expect(article.locator('.code-title')).toHaveText('src/index.ts');
+    await expect(article.locator('pre.shiki')).toHaveText(
+      'const answer: number = 42;',
+    );
   });
 
-  test('存在しない記事・タグ・OG画像は404を返す', async ({ request }) => {
+  test('タグ一覧とタグページが記事を表示する', async ({ page }) => {
+    await page.goto('/blog/tags');
+    await page.getByRole('link', { name: TAG.label }).click();
+    await expect(page).toHaveURL(TAG_PATH);
+    await expect(page.getByRole('heading', { level: 1 })).toContainText(
+      TAG.label,
+    );
+    await expect(page.getByRole('link', { name: POST.title })).toBeVisible();
+  });
+
+  test('存在しない記事・下書き・タグ・OG画像は404を返す', async ({
+    request,
+  }) => {
     for (const path of [
+      '/does-not-exist',
       '/blog/does-not-exist',
       '/blog/does-not-exist/opengraph-image',
+      `/blog/${DRAFT.slug}`,
+      `/blog/${DRAFT.slug}/opengraph-image`,
       '/blog/tags/does-not-exist',
     ]) {
       const response = await request.get(path);
       expect(response.status(), path).toBe(404);
     }
   });
+
+  test('HSTSを返し、旧OG画像のURLを転送する', async ({ request }) => {
+    const home = await request.get('/');
+    expect(home.headers()['strict-transport-security']).toContain('max-age=');
+
+    const image = await request.get('/opengraph-image', { maxRedirects: 0 });
+    expect(image.status()).toBe(301);
+    expect(image.headers().location).toBe('/images/opengraph-image.png');
+  });
+
+  test('記事のOG画像がPNGを返す', async ({ request }) => {
+    const response = await request.get(`${POST_PATH}/opengraph-image`);
+    expect(response.status()).toBe(200);
+    expect(response.headers()['content-type']).toBe('image/png');
+  });
 });
 
-test.describe('RSSフィード検証', () => {
+test.describe('フィードとサイトマップ', () => {
   test('/blog/rss.xml が有効なXMLを返す', async ({ request }) => {
     const response = await request.get('/blog/rss.xml');
     expect(response.status()).toBe(200);
-    const contentType = response.headers()['content-type'];
-    expect(contentType).toMatch(/xml/);
+    expect(response.headers()['content-type']).toMatch(/xml/);
     const body = await response.text();
     expect(body).toContain('<?xml');
     expect(body).toContain('<rss');
+    expect(body).toContain(POST.title);
+    expect(body).not.toContain(DRAFT.title);
   });
 
   test('/blog/atom.xml が有効なXMLを返す', async ({ request }) => {
     const response = await request.get('/blog/atom.xml');
     expect(response.status()).toBe(200);
-    const contentType = response.headers()['content-type'];
-    expect(contentType).toMatch(/xml/);
+    expect(response.headers()['content-type']).toMatch(/xml/);
     const body = await response.text();
     expect(body).toContain('<?xml');
     expect(body).toContain('<feed');
   });
+
+  test('サイトマップが本番のURLを返す', async ({ request }) => {
+    for (const [path, url] of [
+      ['/sitemap.xml', '/about'],
+      ['/blog/sitemap.xml', POST_PATH],
+      ['/blog/tags/sitemap.xml', TAG_PATH],
+    ]) {
+      const response = await request.get(path);
+      expect(response.status(), path).toBe(200);
+      expect(await response.text()).toContain(
+        `<loc>https://thinceller.net${url}</loc>`,
+      );
+    }
+  });
 });
 
-// biome-ignore lint/suspicious/noExplicitAny: JSON-LD parsing in tests
-type JsonLdGraph = { '@context': string; '@graph': any[] };
+type Entity = { '@type': string; '@id': string; [key: string]: unknown };
 
-function parseJsonLd(text: string | null): JsonLdGraph {
-  if (text === null) {
-    throw new Error('JSON-LD script not found');
-  }
-  return JSON.parse(text) as JsonLdGraph;
+async function getGraph(page: Page, path: string): Promise<Entity[]> {
+  await page.goto(path);
+  const text = await page
+    .locator('script[type="application/ld+json"]')
+    .textContent();
+  const data = JSON.parse(text ?? '');
+  expect(data['@context']).toBe('https://schema.org');
+  return data['@graph'];
 }
+
+const typesOf = (graph: Entity[]) => graph.map((entity) => entity['@type']);
+const find = (graph: Entity[], type: string) => {
+  const entity = graph.find((candidate) => candidate['@type'] === type);
+  if (!entity) throw new Error(`${type} not found`);
+  return entity;
+};
 
 test.describe('構造化データ（JSON-LD）', () => {
   test('トップページに WebSite, Person, WebPage が含まれる', async ({
     page,
   }) => {
-    await page.goto('/');
-    const text = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
-    const data = parseJsonLd(text);
-
-    expect(data['@context']).toBe('https://schema.org');
-    expect(data['@graph']).toBeDefined();
-
-    const types = data['@graph'].map((e: { '@type': string }) => e['@type']);
-    expect(types).toContain('WebSite');
-    expect(types).toContain('Person');
-    expect(types).toContain('WebPage');
-
-    // @id が設定されていること
-    const website = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'WebSite',
-    );
-    expect(website).toBeDefined();
-    expect(website['@id']).toContain('#website');
-
-    const person = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'Person',
-    );
-    expect(person).toBeDefined();
-    expect(person['@id']).toContain('#person');
+    const graph = await getGraph(page, '/');
+    expect(typesOf(graph)).toEqual(['WebSite', 'Person', 'WebPage']);
+    expect(find(graph, 'WebSite')['@id']).toContain('#website');
+    expect(find(graph, 'Person')['@id']).toContain('#person');
   });
 
-  test('トップページに BreadcrumbList が含まれない', async ({ page }) => {
-    await page.goto('/');
-    const text = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
-    const data = parseJsonLd(text);
+  test('記事ページの BlogPosting が日時と著者を持つ', async ({ page }) => {
+    const graph = await getGraph(page, POST_PATH);
+    expect(typesOf(graph)).toEqual([
+      'WebSite',
+      'Person',
+      'WebPage',
+      'BlogPosting',
+      'BreadcrumbList',
+    ]);
 
-    const types = data['@graph'].map((e: { '@type': string }) => e['@type']);
-    expect(types).not.toContain('BreadcrumbList');
-  });
-
-  test('記事ページに BlogPosting, BreadcrumbList, WebPage が含まれる', async ({
-    page,
-  }) => {
-    await page.goto(`/blog/${latestPostSlug}`);
-    const text = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
-    const data = parseJsonLd(text);
-
-    const types = data['@graph'].map((e: { '@type': string }) => e['@type']);
-    expect(types).toContain('BlogPosting');
-    expect(types).toContain('BreadcrumbList');
-    expect(types).toContain('WebPage');
-    expect(types).toContain('WebSite');
-    expect(types).toContain('Person');
-
-    // BlogPosting の author が Person の @id を参照していること
-    const blogPosting = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'BlogPosting',
-    );
-    const person = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'Person',
-    );
-    expect(blogPosting).toBeDefined();
-    expect(person).toBeDefined();
-    expect(blogPosting.author['@id']).toBe(person['@id']);
-
-    // BreadcrumbList に3つのアイテムがあること (Home > Blog > Post)
-    const breadcrumb = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'BreadcrumbList',
-    );
-    expect(breadcrumb).toBeDefined();
-    expect(breadcrumb.itemListElement).toHaveLength(3);
+    const posting = find(graph, 'BlogPosting');
+    expect(posting.datePublished).toBe(POST.publishedAt);
+    expect(posting.dateModified).toBe(POST.modifiedAt);
+    expect(posting.author).toEqual({ '@id': find(graph, 'Person')['@id'] });
+    expect(posting.mainEntityOfPage).toEqual({
+      '@id': find(graph, 'WebPage')['@id'],
+    });
+    expect(find(graph, 'BreadcrumbList').itemListElement).toHaveLength(3);
   });
 
   test('Aboutページに ProfilePage と BreadcrumbList が含まれる', async ({
     page,
   }) => {
-    await page.goto('/about');
-    const text = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
-    const data = parseJsonLd(text);
-
-    const types = data['@graph'].map((e: { '@type': string }) => e['@type']);
-    expect(types).toContain('ProfilePage');
-    expect(types).toContain('BreadcrumbList');
-    expect(types).toContain('Person');
-
-    // ProfilePage の mainEntity が Person を参照していること
-    const profilePage = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'ProfilePage',
-    );
-    const person = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'Person',
-    );
-    expect(profilePage).toBeDefined();
-    expect(person).toBeDefined();
-    expect(profilePage.mainEntity['@id']).toBe(person['@id']);
+    const graph = await getGraph(page, '/about');
+    expect(typesOf(graph)).toContain('BreadcrumbList');
+    expect(find(graph, 'ProfilePage').mainEntity).toEqual({
+      '@id': find(graph, 'Person')['@id'],
+    });
   });
 
   test('ブログ一覧ページに CollectionPage と BreadcrumbList が含まれる', async ({
     page,
   }) => {
-    await page.goto('/blog');
-    const text = await page
-      .locator('script[type="application/ld+json"]')
-      .textContent();
-    const data = parseJsonLd(text);
-
-    const types = data['@graph'].map((e: { '@type': string }) => e['@type']);
-    expect(types).toContain('CollectionPage');
-    expect(types).toContain('BreadcrumbList');
-
-    // BreadcrumbList に2つのアイテムがあること (Home > Blog)
-    const breadcrumb = data['@graph'].find(
-      (e: { '@type': string }) => e['@type'] === 'BreadcrumbList',
-    );
-    expect(breadcrumb).toBeDefined();
-    expect(breadcrumb.itemListElement).toHaveLength(2);
+    const graph = await getGraph(page, '/blog');
+    expect(typesOf(graph)).toContain('CollectionPage');
+    expect(find(graph, 'BreadcrumbList').itemListElement).toHaveLength(2);
   });
 });
 
-test.describe('ナビゲーション', () => {
+test.describe('操作', () => {
   test('トップ → ブログ一覧 → 記事詳細 の遷移が正常に動作する', async ({
     page,
   }) => {
-    // トップページを開く
     await page.goto('/');
-    await expect(page.getByRole('main')).toBeVisible();
-
-    // Blogリンクをクリックしてブログ一覧へ遷移
     await page
       .getByRole('navigation')
       .getByRole('link', { name: 'Blog' })
       .click();
     await expect(page).toHaveURL('/blog');
-    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-
-    // 記事カード内の見出しリンクをクリックして記事詳細へ遷移
-    // PostCardは article > h2 > a の構造を持つ
-    await page
-      .getByRole('article')
-      .first()
-      .getByRole('heading')
-      .getByRole('link')
-      .click();
-    await expect(page).toHaveURL(/\/blog\/.+/);
+    await page.getByRole('link', { name: POST.title }).click();
+    await expect(page).toHaveURL(POST_PATH);
     await expect(page.getByRole('article').first()).toBeVisible();
+  });
+
+  test('目次から見出しへ移動できる', async ({ page }) => {
+    await page.goto(POST_PATH);
+    const toc = page.getByRole('navigation', { name: '目次' });
+    await expect(toc.getByRole('link')).toHaveText([
+      '最初の見出し',
+      '小見出し',
+    ]);
+    await toc.getByRole('link', { name: '小見出し' }).click();
+    await expect(page.locator(':target')).toHaveText('小見出し');
+  });
+
+  test('テーマの切り替えが再読み込み後も保たれる', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto('/about');
+    const html = page.locator('html');
+    await expect(html).toHaveAttribute('data-theme', 'light');
+    await page.getByRole('button', { name: 'ダークモードに切り替え' }).click();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await page.reload();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+  });
+
+  test('スマートフォンのメニューから移動できる', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Toggle navigation menu' }).click();
+    await page.getByRole('link', { name: 'About' }).click();
+    await expect(page).toHaveURL('/about');
   });
 });

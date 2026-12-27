@@ -78,4 +78,4 @@ Public pages are stored in the Workers Cache for a day and purged by tag when a 
 
 ## Style
 
-Tailwind CSS v4 with the default theme plus the `text-custom-*` sizes. Dark mode follows `data-theme` on `<html>`. Reuse the existing colours, spacing, and borders. Biome formats and lints this directory from the repository root (`pnpm lint`).
+Tailwind CSS v4 with the default theme plus the `text-custom-*` sizes. Dark mode follows `data-theme` on `<html>`. Reuse the existing colours, spacing, and borders. Biome formats and lints the repository (`pnpm lint`).

@@ -2,16 +2,9 @@
   "version": "0.0.1",
   "configurations": [
     {
-      "name": "next-dev",
-      "runtimeExecutable": "nix",
-      "runtimeArgs": ["develop", "--command", "pnpm", "dev"],
-      "port": 3000,
-      "autoPort": true
-    },
-    {
-      "name": "emdash-dev",
+      "name": "dev",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--dir", "emdash", "dev"],
+      "runtimeArgs": ["dev"],
       "port": 4321
     }
   ]
