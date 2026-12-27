@@ -14,13 +14,13 @@ pnpm run deploy # build and deploy to production (thinceller.net) by hand
 
 [Workers Builds](https://developers.cloudflare.com/workers/ci-cd/builds/) deploys `main` to production and gives every other branch a [Preview](https://developers.cloudflare.com/workers/previews/), whose URL it comments on the pull request. Its settings live in the Cloudflare dashboard (Worker `thinceller-net-emdash` > Settings > Builds):
 
-| Setting           | Value                     |
-| ----------------- | ------------------------- |
-| Production branch | `main`                    |
-| Build command     | (empty)                   |
-| Deploy command    | `pnpm run deploy`         |
-| Preview command   | `pnpm run deploy:preview` |
-| Preview builds    | enabled                   |
+| Setting           | Value                    |
+| ----------------- | ------------------------ |
+| Production branch | `main`                   |
+| Build command     | (empty)                  |
+| Deploy command    | `pnpm run deploy`        |
+| Preview command   | `npx cf previews deploy` |
+| Preview builds    | enabled                  |
 
 Previews share one D1 database, R2 bucket, and KV namespace, all separate from production. To fill them with the published posts, open any Preview's `/blog` once so that EmDash creates the tables, then run `pnpm preview:sync`. Pages cached before the sync stay empty until the next push to that branch.
 
