@@ -20,6 +20,7 @@ proposed
 - プレビューは専用の D1、R2、KV を使う。`cloudflare.config.ts` の `isPreview` で切り替え、全ブランチで共有する
 - 本番の Durable Object を指す `EMDASH_ROOMS` と、プレビューで使えないトリガー（ルートと cron）は、プレビューの設定から外す
 - プレビューの記事は `pnpm preview:sync` で本番からコピーする。対象は公開済みの記事と、すべてのタグ・画像で、下書きとユーザーは含めない
+- プレビューは Cloudflare Access で保護し、本番の管理画面と同じ Google ログインを求める。本番の公開ページには影響しない
 
 ### Considered Options
 

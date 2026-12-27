@@ -24,4 +24,6 @@ pnpm run deploy # build and deploy to production (thinceller.net) by hand
 
 Previews share one D1 database, R2 bucket, and KV namespace, all separate from production. To fill them with the published posts, open any Preview's `/blog` once so that EmDash creates the tables, then run `pnpm preview:sync`. Pages cached before the sync stay empty until the next push to that branch.
 
+The Cloudflare Access application `thinceller.net previews` puts every Preview behind the same Google login as the admin. The admin itself does not work in Previews, whose database has no users.
+
 See [AGENTS.md](AGENTS.md) for the pages, schema, and conventions. Based on the EmDash blog template (MIT, see [LICENSE](LICENSE)).
