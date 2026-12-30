@@ -70,6 +70,7 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 
 - `codeFile` (`src/plugins/code-file/`): code with a file name. Use it instead of `filename` on the built-in `code` block, which the admin editor drops on save.
 - `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime.
+- `speakerDeck` (`src/plugins/speaker-deck/`): Speaker Deck slides from the deck's URL. The post page looks up the player's URL through oEmbed, like the link card's data. A failed lookup shows a plain link.
 - Code is highlighted by Shiki. A new language must be added to `src/lib/shiki.ts`.
 
 ## Review panel

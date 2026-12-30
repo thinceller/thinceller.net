@@ -16,6 +16,7 @@ import { formatDate } from '../../../lib/date';
 import { collectHeadings } from '../../../lib/headings';
 import { fetchOgp } from '../../../lib/ogp';
 import { getPosts, toPost } from '../../../lib/posts';
+import { fetchSpeakerDeck } from '../../../lib/speaker-deck';
 import {
   createBlogPostingEntity,
   createBreadcrumbList,
@@ -39,26 +40,35 @@ const content: PortableTextBlock[] = entry.data.content ?? [];
 const { ids, toc } = collectHeadings(content);
 Astro.locals.headingIds = ids;
 
-const cardUrls = content.flatMap((block) =>
-  block._type === 'linkPreview' && 'id' in block && typeof block.id === 'string'
-    ? [block.id]
-    : [],
+const embedUrls = (type: string) =>
+  content.flatMap((block) =>
+    block._type === type && 'id' in block && typeof block.id === 'string'
+      ? [block.id]
+      : [],
+  );
+Astro.locals.ogp = new Map(
+  embedUrls('linkPreview').map((url) => [url, fetchOgp(url)]),
 );
-Astro.locals.ogp = new Map(cardUrls.map((url) => [url, fetchOgp(url)]));
+Astro.locals.speakerDecks = new Map(
+  embedUrls('speakerDeck').map((url) => [url, fetchSpeakerDeck(url)]),
+);
 
 const tagSlugs = (entry.data.terms?.tag ?? []).map((term) => term.slug);
-const [related, cards] = await Promise.all([
+const [related, embeds] = await Promise.all([
   // One extra, because the post itself matches its own tags.
   tagSlugs.length > 0 ? getPosts({ tagSlugs, limit: 4 }) : null,
-  Promise.all(Astro.locals.ogp.values()),
+  Promise.all([
+    ...Astro.locals.ogp.values(),
+    ...Astro.locals.speakerDecks.values(),
+  ]),
 ]);
 if (related) Astro.cache?.set(related.cacheHint);
 const relatedPosts = (related?.posts ?? [])
   .filter((candidate) => candidate.slug !== post.slug)
   .slice(0, 3);
-// Retry a failed link card soon. swr stays long, so that a permanently broken
+// Retry a failed embed soon. swr stays long, so that a permanently broken
 // link does not make visitors wait for a render.
-if (cards.includes(null)) Astro.cache?.set({ maxAge: 300 });
+if (embeds.includes(null)) Astro.cache?.set({ maxAge: 300 });
 
 const path = `/blog/${encodeURIComponent(post.slug)}`;
 const imageUrl = `${BLOG_URL}${path}/opengraph-image`;

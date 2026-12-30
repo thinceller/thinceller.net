@@ -1,0 +1,36 @@
+---
+import { sanitizeHref } from 'emdash';
+import { fetchSpeakerDeck } from '../../lib/speaker-deck';
+
+interface Props {
+  node: { id: string };
+}
+
+const { id: url } = Astro.props.node;
+const deck = await (Astro.locals.speakerDecks?.get(url) ??
+  fetchSpeakerDeck(url));
+---
+
+{
+  deck ? (
+    <iframe
+      src={deck.playerUrl}
+      title={deck.title}
+      class="block w-full my-6 border border-line rounded-md"
+      style={`aspect-ratio: ${deck.ratio}`}
+      loading="lazy"
+      allowfullscreen
+    />
+  ) : (
+    <p>
+      <a
+        href={sanitizeHref(url)}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="text-link hover:underline break-all"
+      >
+        {url}
+      </a>
+    </p>
+  )
+}

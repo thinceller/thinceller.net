@@ -9,6 +9,7 @@ import emdash from 'emdash/astro';
 import { codeFilePlugin } from './src/plugins/code-file/index.ts';
 import { linkCardPlugin } from './src/plugins/link-card/index.ts';
 import { reviewPlugin } from './src/plugins/review/index.ts';
+import { speakerDeckPlugin } from './src/plugins/speaker-deck/index.ts';
 
 const DAY = 60 * 60 * 24;
 
@@ -79,7 +80,12 @@ export default defineConfig({
     emdash({
       database: d1({ binding: 'DB', session: 'auto', coalesce: true }),
       storage: r2({ binding: 'MEDIA' }),
-      plugins: [codeFilePlugin(), linkCardPlugin(), reviewPlugin()],
+      plugins: [
+        codeFilePlugin(),
+        linkCardPlugin(),
+        speakerDeckPlugin(),
+        reviewPlugin(),
+      ],
       // Cached pages are shared, so the toolbar cannot be rendered into them.
       toolbar: 'client',
       auth: access({

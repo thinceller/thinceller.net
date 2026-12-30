@@ -7,6 +7,7 @@ import CodeBlock from './post/CodeBlock.astro';
 import Image from './post/Image.astro';
 import Link from './post/Link.astro';
 import LinkCard from './post/LinkCard.astro';
+import SpeakerDeck from './post/SpeakerDeck.astro';
 
 interface Props {
   content: PortableTextBlock[];
@@ -21,6 +22,7 @@ const components = {
     codeFile: CodeBlock,
     image: Image,
     linkPreview: LinkCard,
+    speakerDeck: SpeakerDeck,
   },
 };
 ---

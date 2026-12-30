@@ -1,5 +1,13 @@
 import { expect, type Page, test } from '@playwright/test';
-import { DRAFT, POST, POST_DATE, POST_PATH, TAG, TAG_PATH } from './fixtures';
+import {
+  DECK_URL,
+  DRAFT,
+  POST,
+  POST_DATE,
+  POST_PATH,
+  TAG,
+  TAG_PATH,
+} from './fixtures';
 
 test.describe('ページ表示確認', () => {
   test('トップページ（/）が正常に表示される', async ({ page }) => {
@@ -45,6 +53,8 @@ test.describe('ページ表示確認', () => {
     await expect(article.locator('pre.shiki')).toHaveText(
       'const answer: number = 42;',
     );
+    // A deck that cannot be fetched falls back to a link.
+    await expect(article.getByRole('link', { name: DECK_URL })).toBeVisible();
   });
 
   test('タグ一覧とタグページが記事を表示する', async ({ page }) => {

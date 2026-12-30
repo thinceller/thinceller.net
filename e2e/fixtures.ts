@@ -12,6 +12,9 @@ export const POST_DATE = '2025-01-03';
 export const POST_PATH = `/blog/${encodeURIComponent(POST.slug)}`;
 export const TAG_PATH = `/blog/tags/${encodeURIComponent(TAG.label)}`;
 
+/** Does not exist, so the result is the same with and without network access. */
+export const DECK_URL = 'https://speakerdeck.com/thinceller/e2e-does-not-exist';
+
 export const DRAFT = { slug: 'e2e-draft', title: 'E2Eテスト用の下書き' };
 
 const text = (style: string, value: string) => ({
@@ -35,5 +38,6 @@ export const CONTENT = [
     code: 'const answer: number = 42;',
   },
   text('h3', '小見出し'),
+  { _type: 'speakerDeck', _key: crypto.randomUUID(), id: DECK_URL },
   text('normal', '最後の段落です'),
 ];
