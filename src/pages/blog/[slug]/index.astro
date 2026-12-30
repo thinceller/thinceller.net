@@ -1,10 +1,5 @@
 ---
-import {
-  decodeSlug,
-  getEmDashEntry,
-  getSeoMeta,
-  type PortableTextBlock,
-} from 'emdash';
+import { decodeSlug, getEmDashEntry, type PortableTextBlock } from 'emdash';
 import PostBody from '../../../components/PostBody.astro';
 import PostTags from '../../../components/PostTags.astro';
 import RelatedPosts from '../../../components/RelatedPosts.astro';
@@ -14,8 +9,8 @@ import Base from '../../../layouts/Base.astro';
 import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
 import { formatDate } from '../../../lib/date';
 import { collectHeadings } from '../../../lib/headings';
-import { fetchOgp } from '../../../lib/ogp';
-import { getPosts, toPost } from '../../../lib/posts';
+import { getLinkCard } from '../../../lib/link-card';
+import { getPostSeo, getPosts, postPath, toPost } from '../../../lib/posts';
 import { fetchSpeakerDeck } from '../../../lib/speaker-deck';
 import {
   createBlogPostingEntity,
@@ -47,7 +42,7 @@ const embedUrls = (type: string) =>
       : [],
   );
 Astro.locals.ogp = new Map(
-  embedUrls('linkPreview').map((url) => [url, fetchOgp(url)]),
+  embedUrls('linkPreview').map((url) => [url, getLinkCard(url)]),
 );
 Astro.locals.speakerDecks = new Map(
   embedUrls('speakerDeck').map((url) => [url, fetchSpeakerDeck(url)]),
@@ -70,14 +65,9 @@ const relatedPosts = (related?.posts ?? [])
 // link does not make visitors wait for a render.
 if (embeds.includes(null)) Astro.cache?.set({ maxAge: 300 });
 
-const path = `/blog/${encodeURIComponent(post.slug)}`;
+const path = postPath(post.slug);
 const imageUrl = `${BLOG_URL}${path}/opengraph-image`;
-const seo = getSeoMeta(entry, {
-  siteTitle: BLOG_NAME,
-  siteUrl: BLOG_URL,
-  path,
-  defaultOgImage: imageUrl,
-});
+const seo = getPostSeo(entry);
 const description = seo.description ?? '';
 
 const jsonLd = createGraphJsonLd([

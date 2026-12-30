@@ -10,6 +10,7 @@ export const POST = {
 /** 16:00 UTC is already the next day in Japan. */
 export const POST_DATE = '2025-01-03';
 export const POST_PATH = `/blog/${encodeURIComponent(POST.slug)}`;
+export const POST_URL = `https://thinceller.net${POST_PATH}`;
 export const TAG_PATH = `/blog/tags/${encodeURIComponent(TAG.label)}`;
 
 /** Does not exist, so the result is the same with and without network access. */
@@ -39,5 +40,6 @@ export const CONTENT = [
   },
   text('h3', '小見出し'),
   { _type: 'speakerDeck', _key: crypto.randomUUID(), id: DECK_URL },
+  { _type: 'linkPreview', _key: crypto.randomUUID(), id: POST_URL },
   text('normal', '最後の段落です'),
 ];

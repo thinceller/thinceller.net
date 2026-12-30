@@ -69,7 +69,7 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 `src/components/PostBody.astro` maps Portable Text blocks to components in `src/components/post/`. Block types it does not list, such as `video`, `table`, and `htmlBlock`, use EmDash's built-in renderers. Plain elements (paragraphs, lists, quotes) are styled by `.post-body` in `src/styles/global.css`.
 
 - `codeFile` (`src/plugins/code-file/`): code with a file name. Use it instead of `filename` on the built-in `code` block, which the admin editor drops on save.
-- `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime.
+- `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime. A link to a post on this site reads the database instead, because the Worker cannot fetch its own domain. Links to other pages on this site show only the URL.
 - `speakerDeck` (`src/plugins/speaker-deck/`): Speaker Deck slides from the deck's URL. The post page looks up the player's URL through oEmbed, like the link card's data. A failed lookup shows a plain link.
 - Code is highlighted by Shiki. A new language must be added to `src/lib/shiki.ts`.
 

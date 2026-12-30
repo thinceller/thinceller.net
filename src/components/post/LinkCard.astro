@@ -1,5 +1,5 @@
 ---
-import { fetchOgp } from '../../lib/ogp';
+import { getLinkCard } from '../../lib/link-card';
 
 interface Props {
   node: { id: string };
@@ -7,7 +7,7 @@ interface Props {
 
 const { id: url } = Astro.props.node;
 const { hostname } = new URL(url);
-const ogp = (await (Astro.locals.ogp?.get(url) ?? fetchOgp(url))) ?? {
+const ogp = (await (Astro.locals.ogp?.get(url) ?? getLinkCard(url))) ?? {
   title: url,
 };
 ---
