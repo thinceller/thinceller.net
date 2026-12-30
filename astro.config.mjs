@@ -64,6 +64,11 @@ export default defineConfig({
         untildify: browserModule('untildify'),
       },
     },
+    // An editor tab left open across a deploy still asks for the review worker by its old name, so
+    // the name has no hash. It is outside /_astro, where files are cached as immutable.
+    worker: {
+      rolldownOptions: { output: { entryFileNames: 'workers/[name].js' } },
+    },
     // Only the review worker imports these. Vite would find them on its first run and reload the editor.
     optimizeDeps: {
       include: [
