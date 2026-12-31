@@ -1,5 +1,6 @@
 import type { ContentEntry, InferCollectionData } from 'emdash';
-import { getEmDashCollection } from 'emdash';
+import { getEmDashCollection, getSeoMeta } from 'emdash';
+import { BLOG_NAME, BLOG_URL } from './constants';
 
 export type PostEntry = ContentEntry<InferCollectionData<'posts'>>;
 
@@ -23,6 +24,18 @@ export function toPost(entry: PostEntry): Post {
     modifiedTime: data.modified_at ?? undefined,
     tags: (data.terms?.tag ?? []).map((term) => term.label),
   };
+}
+
+export const postPath = (slug: string) => `/blog/${encodeURIComponent(slug)}`;
+
+export function getPostSeo(entry: PostEntry) {
+  const path = postPath(entry.id);
+  return getSeoMeta(entry, {
+    siteTitle: BLOG_NAME,
+    siteUrl: BLOG_URL,
+    path,
+    defaultOgImage: `${BLOG_URL}${path}/opengraph-image`,
+  });
 }
 
 type Options = { limit?: number; tagSlugs?: string[] };

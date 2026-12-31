@@ -5,6 +5,7 @@ import {
   POST,
   POST_DATE,
   POST_PATH,
+  POST_URL,
   TAG,
   TAG_PATH,
 } from './fixtures';
@@ -55,6 +56,13 @@ test.describe('ページ表示確認', () => {
     );
     // A deck that cannot be fetched falls back to a link.
     await expect(article.getByRole('link', { name: DECK_URL })).toBeVisible();
+
+    const card = article.locator(`a[href="${POST_URL}"]`);
+    await expect(card).toContainText(POST.title);
+    await expect(card).toContainText(POST.excerpt);
+    await expect(
+      card.locator(`img[src="${POST_URL}/opengraph-image"]`),
+    ).toHaveCount(1);
   });
 
   test('タグ一覧とタグページが記事を表示する', async ({ page }) => {
@@ -158,6 +166,8 @@ const answer: number = 42;
 ### 小見出し
 
 [${DECK_URL}](<${DECK_URL}>)
+
+[${POST.title}](<${POST_URL}>)
 
 最後の段落です
 `);
