@@ -99,6 +99,85 @@ test.describe('ページ表示確認', () => {
   });
 });
 
+test.describe('Markdown応答', () => {
+  const markdown = { Accept: 'text/markdown' };
+
+  test('全ページがAcceptに応じてMarkdownとHTMLを返し分ける', async ({
+    request,
+  }) => {
+    for (const path of [
+      '/',
+      '/about',
+      '/blog',
+      POST_PATH,
+      '/blog/tags',
+      TAG_PATH,
+    ]) {
+      for (const [accept, type] of [
+        ['text/markdown', 'text/markdown; charset=utf-8'],
+        ['text/markdown, text/html, */*', 'text/markdown; charset=utf-8'],
+        ['text/html, text/markdown;q=0.5', 'text/html'],
+        ['text/markdown;q=0, */*', 'text/html'],
+        ['text/html,application/xhtml+xml,*/*;q=0.8', 'text/html'],
+        ['*/*', 'text/html'],
+      ]) {
+        const response = await request.get(path, {
+          headers: { Accept: accept },
+        });
+        const label = `${path} (${accept})`;
+        expect(response.status(), label).toBe(200);
+        expect(response.headers()['content-type'], label).toContain(type);
+        expect(response.headers().vary, label).toContain('Accept');
+      }
+    }
+  });
+
+  test('記事のMarkdownがメタデータと本文を含む', async ({ request }) => {
+    const response = await request.get(POST_PATH, { headers: markdown });
+    expect(await response.text()).toBe(`---
+title: "${POST.title}"
+description: "${POST.excerpt}"
+url: "https://thinceller.net${POST_PATH}"
+published: "${POST.publishedAt}"
+updated: "${POST.modifiedAt}"
+tags: ["${TAG.label}"]
+---
+
+# ${POST.title}
+
+本文の段落です
+
+## 最初の見出し
+
+\`src/index.ts\`
+
+\`\`\`typescript
+const answer: number = 42;
+\`\`\`
+
+### 小見出し
+
+[${DECK_URL}](<${DECK_URL}>)
+
+最後の段落です
+`);
+  });
+
+  test('一覧のMarkdownは公開済みの記事だけを載せ、下書きは404を返す', async ({
+    request,
+  }) => {
+    const list = await request.get('/blog', { headers: markdown });
+    const body = await list.text();
+    expect(body).toContain(`(<https://thinceller.net${POST_PATH}>)`);
+    expect(body).not.toContain(DRAFT.title);
+
+    const draft = await request.get(`/blog/${DRAFT.slug}`, {
+      headers: markdown,
+    });
+    expect(draft.status()).toBe(404);
+  });
+});
+
 test.describe('フィードとサイトマップ', () => {
   test('/blog/rss.xml が有効なXMLを返す', async ({ request }) => {
     const response = await request.get('/blog/rss.xml');

@@ -6,6 +6,12 @@ import SectionHeading from '../components/SectionHeading.astro';
 import ZennArticleCard from '../components/ZennArticleCard.astro';
 import Base from '../layouts/Base.astro';
 import { BLOG_URL, SITE_NAME, ZENN_PROFILE_URL } from '../lib/constants';
+import {
+  markdownLink,
+  markdownResponse,
+  postListMarkdown,
+  prefersMarkdown,
+} from '../lib/markdown';
 import { getPosts } from '../lib/posts';
 import {
   createGraphJsonLd,
@@ -22,6 +28,29 @@ const [{ posts, cacheHint }, zennArticles] = await Promise.all([
 Astro.cache?.set(cacheHint);
 // Retry soon instead of caching the page without its Zenn section for long.
 if (!zennArticles) Astro.cache?.set({ maxAge: 300 });
+
+const description = 'thinceller の個人サイト';
+
+if (prefersMarkdown(Astro.request)) {
+  const zennList = (zennArticles ?? []).map(
+    ({ title, path }) =>
+      `- ${markdownLink(title, new URL(path, ZENN_PROFILE_URL).href)}`,
+  );
+  return markdownResponse(
+    { title: SITE_NAME, description, url: BLOG_URL },
+    [
+      'ソフトウェアエンジニア thinceller の個人サイトです。',
+      [
+        `- ${markdownLink('About', '/about')}`,
+        `- ${markdownLink('Blog', '/blog')}`,
+        `- ${markdownLink('タグ一覧', '/blog/tags')}`,
+      ].join('\n'),
+      '## Recent Posts',
+      postListMarkdown(posts),
+      ...(zennList.length > 0 ? ['## Zenn Articles', zennList.join('\n')] : []),
+    ].join('\n\n'),
+  );
+}
 
 const jsonLd = createGraphJsonLd([
   createWebSiteEntity(),
@@ -41,7 +70,7 @@ const jsonLd = createGraphJsonLd([
 <Base
   title={SITE_NAME}
   documentTitle={SITE_NAME}
-  description="thinceller の個人サイト"
+  description={description}
   path="/"
   jsonLd={jsonLd}
 >

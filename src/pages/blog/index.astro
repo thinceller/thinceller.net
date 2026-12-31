@@ -2,6 +2,11 @@
 import PostCard from '../../components/PostCard.astro';
 import Base from '../../layouts/Base.astro';
 import { BLOG_NAME, BLOG_URL } from '../../lib/constants';
+import {
+  markdownResponse,
+  postListMarkdown,
+  prefersMarkdown,
+} from '../../lib/markdown';
 import { getPosts } from '../../lib/posts';
 import {
   createBreadcrumbList,
@@ -15,6 +20,13 @@ const { posts, cacheHint } = await getPosts();
 Astro.cache?.set(cacheHint);
 
 const description = 'ソフトウェアエンジニアthincellerのブログ記事一覧です';
+if (prefersMarkdown(Astro.request)) {
+  return markdownResponse(
+    { title: BLOG_NAME, description, url: `${BLOG_URL}/blog` },
+    postListMarkdown(posts),
+  );
+}
+
 const jsonLd = createGraphJsonLd([
   createWebSiteEntity(),
   createPersonEntity(),

@@ -2,6 +2,11 @@
 import Base from '../../../layouts/Base.astro';
 import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
 import {
+  markdownLink,
+  markdownResponse,
+  prefersMarkdown,
+} from '../../../lib/markdown';
+import {
   createBreadcrumbList,
   createCollectionPageEntity,
   createGraphJsonLd,
@@ -15,6 +20,15 @@ Astro.cache?.set(cacheHint);
 
 const title = `タグ一覧 | ${BLOG_NAME}`;
 const description = 'すべてのタグの一覧';
+if (prefersMarkdown(Astro.request)) {
+  return markdownResponse(
+    { title, description, url: `${BLOG_URL}/blog/tags` },
+    tags
+      .map(([tag, count]) => `- ${markdownLink(tag, tagPath(tag))} (${count})`)
+      .join('\n'),
+  );
+}
+
 const jsonLd = createGraphJsonLd([
   createWebSiteEntity(),
   createPersonEntity(),
