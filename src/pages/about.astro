@@ -1,10 +1,9 @@
 ---
-export const prerender = true;
-
 import { Image } from 'astro:assets';
 import avatar from '../../public/images/avatar.jpg';
 import Base from '../layouts/Base.astro';
 import { BLOG_URL } from '../lib/constants';
+import { markdownResponse, prefersMarkdown } from '../lib/markdown';
 import {
   createBreadcrumbList,
   createGraphJsonLd,
@@ -12,6 +11,17 @@ import {
   createProfilePageEntity,
   createWebSiteEntity,
 } from '../lib/structured-data';
+
+if (prefersMarkdown(Astro.request)) {
+  return markdownResponse(
+    {
+      title: 'About',
+      description: 'thincellerについて',
+      url: `${BLOG_URL}/about`,
+    },
+    'thinceller / Kohei Kawakami\n\nしがないソフトウェアエンジニアです。',
+  );
+}
 
 const jsonLd = createGraphJsonLd([
   createWebSiteEntity(),

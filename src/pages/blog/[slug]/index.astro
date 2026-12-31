@@ -14,6 +14,11 @@ import Base from '../../../layouts/Base.astro';
 import { BLOG_NAME, BLOG_URL } from '../../../lib/constants';
 import { formatDate } from '../../../lib/date';
 import { collectHeadings } from '../../../lib/headings';
+import {
+  markdownResponse,
+  postBodyMarkdown,
+  prefersMarkdown,
+} from '../../../lib/markdown';
 import { fetchOgp } from '../../../lib/ogp';
 import { getPosts, toPost } from '../../../lib/posts';
 import { fetchSpeakerDeck } from '../../../lib/speaker-deck';
@@ -53,10 +58,11 @@ Astro.locals.speakerDecks = new Map(
   embedUrls('speakerDeck').map((url) => [url, fetchSpeakerDeck(url)]),
 );
 
+const asMarkdown = prefersMarkdown(Astro.request);
 const tagSlugs = (entry.data.terms?.tag ?? []).map((term) => term.slug);
 const [related, embeds] = await Promise.all([
   // One extra, because the post itself matches its own tags.
-  tagSlugs.length > 0 ? getPosts({ tagSlugs, limit: 4 }) : null,
+  tagSlugs.length > 0 && !asMarkdown ? getPosts({ tagSlugs, limit: 4 }) : null,
   Promise.all([
     ...Astro.locals.ogp.values(),
     ...Astro.locals.speakerDecks.values(),
@@ -79,6 +85,20 @@ const seo = getSeoMeta(entry, {
   defaultOgImage: imageUrl,
 });
 const description = seo.description ?? '';
+
+if (asMarkdown) {
+  return markdownResponse(
+    {
+      title: post.title,
+      description,
+      url: `${BLOG_URL}${path}`,
+      published: post.publishedTime,
+      updated: post.modifiedTime,
+      tags: post.tags,
+    },
+    await postBodyMarkdown(content, Astro.locals),
+  );
+}
 
 const jsonLd = createGraphJsonLd([
   createWebSiteEntity(),
