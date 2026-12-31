@@ -48,7 +48,9 @@ const escapeText = (text: string): string =>
   text.replace(/\s+/g, ' ').replace(/[\\`*_[\]<>~]/g, '\\$&');
 
 export const markdownLink = (text: string, url: string): string =>
-  `[${escapeText(text)}](<${new URL(url, BLOG_URL).href}>)`;
+  URL.canParse(url, BLOG_URL)
+    ? `[${escapeText(text)}](<${new URL(url, BLOG_URL).href}>)`
+    : escapeText(text);
 
 export const postListMarkdown = (posts: Post[]): string =>
   posts
@@ -85,7 +87,12 @@ type TextBlock = PortableTextBlock & {
   style?: string;
   children?: { text?: string }[];
 };
-type TableRow = { cells: { content: []; markDefs?: [] }[] };
+type TableRow = {
+  cells: {
+    content: { _type: string; text?: string }[];
+    markDefs?: { _type: string; _key: string }[];
+  }[];
+};
 
 // EmDash's own converter leaves tables it cannot represent exactly as JSON.
 function tableMarkdown(rows: TableRow[]): string {
