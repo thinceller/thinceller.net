@@ -5,6 +5,7 @@ export const prerender = true;
 
 export const GET: APIRoute = () =>
   new Response(`User-Agent: *
+Content-Signal: search=yes, ai-input=yes, ai-train=no
 Allow: /
 Allow: /_emdash/api/media/file/
 Disallow: /_emdash/
