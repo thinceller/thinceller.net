@@ -30,8 +30,6 @@ const browserModule = (name) =>
 export default defineConfig({
   output: 'server',
   adapter: cloudflare(),
-  // Emits about.html instead of about/index.html, which would redirect to /about/.
-  build: { format: 'file' },
   i18n: {
     defaultLocale: 'ja',
     locales: ['ja'],
@@ -40,6 +38,7 @@ export default defineConfig({
   routeRules: {
     // Shorter than the others because it also lists Zenn articles.
     '/': { ...posts, maxAge: 60 * 60 },
+    '/about': { maxAge: DAY, swr: DAY, tags: ['all'] },
     '/blog': posts,
     '/blog/[slug]': posts,
     // The route adds the post's own tag. Without "posts", a change to another post
@@ -63,6 +62,11 @@ export default defineConfig({
         path: 'path-browserify',
         untildify: browserModule('untildify'),
       },
+    },
+    // An editor tab left open across a deploy still asks for the review worker by its old name, so
+    // the name has no hash. It is outside /_astro, where files are cached as immutable.
+    worker: {
+      rolldownOptions: { output: { entryFileNames: 'workers/[name].js' } },
     },
     // Only the review worker imports these. Vite would find them on its first run and reload the editor.
     optimizeDeps: {

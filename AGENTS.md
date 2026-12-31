@@ -48,7 +48,7 @@ thinceller.net: a personal site and tech blog in Japanese, ported from Next.js. 
 | Page                               | Path                                                          |
 | ---------------------------------- | ------------------------------------------------------------- |
 | Home (latest posts, Zenn articles) | `/`                                                           |
-| About (prerendered)                | `/about`                                                      |
+| About                              | `/about`                                                      |
 | Post list                          | `/blog`                                                       |
 | Post                               | `/blog/[slug]`                                                |
 | Post social image                  | `/blog/[slug]/opengraph-image`                                |
@@ -72,6 +72,12 @@ Tag URLs use the tag's label, not its slug (`/blog/tags/Next.js`).
 - `linkPreview` (`src/plugins/link-card/`): link card. `src/pages/blog/[slug]/index.astro` fetches its data before rendering, so that a failed fetch can shorten the page's cache lifetime. A link to a post on this site reads the database instead, because the Worker cannot fetch its own domain. Links to other pages on this site show only the URL.
 - `speakerDeck` (`src/plugins/speaker-deck/`): Speaker Deck slides from the deck's URL. The post page looks up the player's URL through oEmbed, like the link card's data. A failed lookup shows a plain link.
 - Code is highlighted by Shiki. A new language must be added to `src/lib/shiki.ts`.
+
+## Markdown for agents
+
+Every page above that returns HTML also returns Markdown from the same URL when the request's `Accept` header prefers `text/markdown`. The page's frontmatter checks `prefersMarkdown()` and returns `markdownResponse()` (`src/lib/markdown.ts`). A new page needs the same check, and a new block type needs a case in `postBodyMarkdown()`. A prerendered page cannot do this, because static files skip the Worker.
+
+The middleware adds `Vary: Accept` to both formats, so the Workers Cache stores one copy for each `Accept` value.
 
 ## Review panel
 

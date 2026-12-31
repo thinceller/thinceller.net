@@ -5,7 +5,7 @@ import { getPostSeo } from './posts';
 
 /** Returns null when the lookup failed and is worth retrying. */
 export async function getLinkCard(url: string): Promise<OgpData | null> {
-  if (!URL.canParse(url)) return null;
+  if (!URL.canParse(url)) return { title: url };
   const { hostname, pathname } = new URL(url);
   if (hostname !== new URL(BLOG_URL).hostname) return fetchOgp(url);
 
