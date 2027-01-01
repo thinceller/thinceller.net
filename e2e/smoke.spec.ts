@@ -65,6 +65,15 @@ test.describe('ページ表示確認', () => {
     ).toHaveCount(1);
   });
 
+  test('Xのシェアボタンが記事のタイトルだけを投稿文にする', async ({
+    request,
+  }) => {
+    // X's script replaces the link in a browser, so the HTML is checked instead.
+    const html = await (await request.get(POST_PATH)).text();
+    const button = html.match(/<a[^>]*twitter-share-button[^>]*>/)?.[0];
+    expect(button).toContain(`data-text="${POST.title}"`);
+  });
+
   test('タグ一覧とタグページが記事を表示する', async ({ page }) => {
     await page.goto('/blog/tags');
     await page.getByRole('link', { name: TAG.label }).click();

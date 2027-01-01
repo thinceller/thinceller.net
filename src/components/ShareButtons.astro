@@ -1,7 +1,20 @@
+---
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+---
+
+{
+  /* The button's default text is the document title. X turns the "thinceller.net"
+  in it into a link and shows the card of the home page instead of the post's. */
+}
 <div class="flex flex-row items-center gap-2">
   <a
     href="https://twitter.com/share?ref_src=twsrc%5Etfw"
     class="twitter-share-button"
+    data-text={title}
     data-show-count="false"
     data-lang="en"
   >
