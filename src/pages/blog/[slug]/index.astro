@@ -129,7 +129,7 @@ const jsonLd = createGraphJsonLd([
     <article class="flex-1 min-w-0">
       <PostBody content={content} />
       <RelatedPosts posts={relatedPosts} />
-      <div class="my-10"><ShareButtons /></div>
+      <div class="my-10"><ShareButtons title={post.title} /></div>
     </article>
 
     <aside class="hidden lg:block lg:w-64 lg:shrink-0 self-start sticky top-24">
