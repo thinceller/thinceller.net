@@ -205,7 +205,7 @@ importers:
         version: 1.8.0(fb95fd57b6d4464b0e6eb64e6e3602d2)
       '@lucide/astro':
         specifier: ^1.96.0
-        version: 1.96.0(astro@7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
+        version: 1.97.0(astro@7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
       '@tailwindcss/vite':
         specifier: ^4.3.5
         version: 4.3.5(vite@8.4.6(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))
@@ -1455,8 +1455,8 @@ packages:
       babel-plugin-macros:
         optional: true
 
-  '@lucide/astro@1.96.0':
-    resolution: {integrity: sha512-mY9kn0rCleaZFQgTI0PAY2oN4KqVHrDbFjCxP0GvxipcU8y5EE/5XJrUm/M+EDoiShCgJpkJxWPpFWfY0EjH3A==}
+  '@lucide/astro@1.97.0':
+    resolution: {integrity: sha512-bcMizaXJoQsyaU7pfKy0ywpxRTSanvzO5g6tUChUNdjqFA5rQf9G0nsVXLwbx04mqHPSLKzD3tTONmE8AWnJkg==}
     peerDependencies:
       astro: ^4 || ^5 || ^6 || ^7
 
@@ -6593,7 +6593,7 @@ snapshots:
       '@lingui/core': 5.9.5
       react: 19.3.1
 
-  '@lucide/astro@1.96.0(astro@7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
+  '@lucide/astro@1.97.0(astro@7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1))':
     dependencies:
       astro: 7.5.5(@types/node@26.6.12)(jiti@2.7.0)(yaml@2.9.1)
 
