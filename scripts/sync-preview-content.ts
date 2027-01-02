@@ -1,7 +1,8 @@
 /**
  * Replaces the posts, tags, and media in the preview database and bucket with the
- * published posts and all tags and media from production. Drafts, revisions, and
- * users are left out.
+ * published posts and all tags and media from production. Drafts and revisions are
+ * left out. It also copies the users' profiles and marks EmDash as set up, so that
+ * the same Google login opens the admin in Previews.
  *
  * The preview database needs its tables first: EmDash creates them on the first
  * request to any Preview.
@@ -55,6 +56,17 @@ const posts = production(`SELECT * FROM ec_posts WHERE ${PUBLISHED}`);
 const postTaxonomies = production(
   `SELECT * FROM content_taxonomies WHERE collection = 'posts'
      AND entry_id IN (SELECT id FROM ec_posts WHERE ${PUBLISHED})`,
+);
+const users = production(
+  'SELECT id, email, name, role, email_verified FROM users WHERE disabled = 0',
+);
+
+query(PREVIEW_DATABASE.id, 'DELETE FROM users');
+for (const row of users) insert('users', row);
+query(
+  PREVIEW_DATABASE.id,
+  `INSERT INTO options (name, value) VALUES ('emdash:setup_complete', 'true')
+     ON CONFLICT (name) DO UPDATE SET value = excluded.value`,
 );
 
 for (const table of ['content_taxonomies', 'ec_posts', 'media', 'taxonomies']) {

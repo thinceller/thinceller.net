@@ -39,9 +39,11 @@ export default defineConfig(({ isPreview }) => ({
           }),
         ],
     env: {
-      // Audience tag of the Access application that covers thinceller.net/_emdash.
+      // Audience tags of the Access applications that cover Previews and thinceller.net/_emdash.
       CF_ACCESS_AUDIENCE: bindings.text(
-        'f48e4b4ac488b0e8e349dcf403aa9408591155881021442eac709bd30dde72c0',
+        isPreview
+          ? '3dcd3f3e6879fd98f8ec24198b5c13979b182e08758d76afacccb3ad5533b56e'
+          : 'f48e4b4ac488b0e8e349dcf403aa9408591155881021442eac709bd30dde72c0',
       ),
       // EmDash migrates the database on the first request, so a Preview must never use the production one.
       DB: bindings.d1(isPreview ? PREVIEW_DATABASE : PRODUCTION_DATABASE),
